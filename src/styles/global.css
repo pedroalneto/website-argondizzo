@@ -268,3 +268,23 @@ a:hover {
   display: block;
   color: var(--dourado);
 }
+
+/* Revelação suave ao rolar (opacidade + 8px). Aplicada por JS só ao que está abaixo da dobra. */
+.revelar {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.revelar.revelado {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
