@@ -29,6 +29,9 @@ for (const largura of [360, 1440]) {
           if (b.width === 0 && b.height === 0) return false;
           // links dentro de parágrafo (texto corrido) são isentos pelo WCAG 2.5.8
           if (el.tagName === 'A' && el.closest('p, li') && s.display === 'inline') return false;
+          // rádio/checkbox dentro de um rótulo clicável: o alvo é o rótulo inteiro
+          const rotulo = el.closest('label');
+          if (rotulo && rotulo.getBoundingClientRect().height >= 44) return false;
           return b.height < 44 || b.width < 24;
         })
         .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);

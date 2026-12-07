@@ -1,0 +1,101 @@
+---
+// Página de campanha: sem menu de navegação (só logo e WhatsApp). Blueprint 4.5.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DiagnosticForm from '../components/DiagnosticForm.astro';
+import { whatsappUrl } from '../data/site';
+
+const depois = [
+  'Lemos a descrição.',
+  'Retornamos para combinar a conversa.',
+  'Na conversa, indicamos o caminho provável e o que precisa ser aprofundado.',
+];
+---
+
+<BaseLayout
+  titulo="Solicitar diagnóstico | Argondizzo"
+  descricao="Descreva seu projeto em três passos. A Argondizzo retorna para conversar sobre o caminho de fomento mais provável."
+  semMenu
+>
+  <section class="secao secao--fundo diagnostico">
+    <div class="conteiner diagnostico__grade">
+      <div class="diagnostico__intro">
+        <span class="sobretitulo">Diagnóstico</span>
+        <h1>Diagnóstico inicial do seu projeto</h1>
+        <p class="diagnostico__subtitulo">Três passos, cerca de 2 minutos. Respondemos pelo canal que você indicar.</p>
+        <aside class="depois" aria-labelledby="depois-titulo">
+          <h2 id="depois-titulo" class="depois__titulo">O que acontece depois</h2>
+          <ol>
+            {depois.map((d) => <li>{d}</li>)}
+          </ol>
+          <p class="depois__whats">
+            Prefere conversar agora?{' '}
+            <a href={whatsappUrl()} target="_blank" rel="noopener" data-evento="whatsapp_click" data-origem="diagnostico">Fale pelo WhatsApp</a>.
+          </p>
+        </aside>
+      </div>
+      <DiagnosticForm id="diag-pagina" origem="diagnostico" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .diagnostico {
+    padding-top: 40px;
+  }
+
+  .diagnostico h1 {
+    font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
+  }
+
+  .diagnostico__grade {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .diagnostico__subtitulo {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  .depois {
+    display: none;
+  }
+
+  .depois__titulo {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .depois ol {
+    padding-left: 1.25rem;
+  }
+
+  .depois li {
+    margin-bottom: 0.75rem;
+  }
+
+  .depois li::marker {
+    color: var(--dourado-texto);
+    font-weight: 700;
+  }
+
+  .depois__whats a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+  }
+
+  @media (min-width: 1024px) {
+    .diagnostico__grade {
+      grid-template-columns: 4fr 6fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .depois {
+      display: block;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 2px solid var(--dourado);
+    }
+  }
+</style>

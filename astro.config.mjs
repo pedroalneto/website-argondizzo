@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 
@@ -18,6 +18,18 @@ export default defineConfig({
       filter: (page) => !SEM_SITEMAP.some((p) => page.endsWith(p)),
     }),
   ],
+  env: {
+    schema: {
+      // Formulário de diagnóstico (blueprint, seção 8). Todas opcionais para o build não depender delas.
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      LEAD_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      LEAD_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CLICKUP_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CLICKUP_LIST_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
   build: {
     inlineStylesheets: 'always',
   },

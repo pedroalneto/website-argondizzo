@@ -14,6 +14,7 @@ import FitBlock from '../components/FitBlock.astro';
 import AuthorCard from '../components/AuthorCard.astro';
 import FAQ from '../components/FAQ.astro';
 import Contato from '../components/Contato.astro';
+import DiagnosticForm from '../components/DiagnosticForm.astro';
 import Icone from '../components/Icone.astro';
 import { CONTATO } from '../data/site';
 import { faqPage } from '../data/schema';
@@ -162,7 +163,9 @@ const iconesFomento = ['cofre', 'escudo', 'pessoas'] as const;
   </section>
 
   <!-- 10. Contato -->
-  <Contato sobretitulo={c.contato.sobretitulo} titulo={c.contato.titulo} texto={c.contato.texto} />
+  <Contato sobretitulo={c.contato.sobretitulo} titulo={c.contato.titulo} texto={c.contato.texto}>
+    <DiagnosticForm id="diag-inicio" origem="inicio" />
+  </Contato>
 </BaseLayout>
 
 <style>
