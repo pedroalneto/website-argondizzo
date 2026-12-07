@@ -1,0 +1,330 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import CabecalhoSecao from '../components/CabecalhoSecao.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import Icone from '../components/Icone.astro';
+import { CONTATO, PESSOA, SITE } from '../data/site';
+import { breadcrumbList } from '../data/schema';
+import { negrito } from '../data/texto';
+
+const inicio = await getEntry('paginas', 'inicio');
+if (!inicio) throw new Error('Conteúdo da página inicial não encontrado');
+const sobre = inicio.data.sobre; // texto do ensaio, seção 5
+
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Sobre', href: '/sobre/' },
+];
+
+// Blueprint 4.4
+const trajetoria = [
+  { onde: 'PwC', oque: 'Consultoria SAP' },
+  { onde: 'Gerdau', oque: 'Auditoria interna' },
+  { onde: 'Kepler Weber', oque: 'Auditoria interna' },
+  { onde: 'Constat', oque: 'Auditoria da qualidade, certificação ISO 9001' },
+  { onde: 'CORSAN', oque: '15 anos em controle interno, sistemas comerciais e gestão' },
+  { onde: 'Corb Science Solutions', oque: 'Sócio administrador: estruturação financeira e governança de empresa de base científica' },
+  { onde: 'Argondizzo', oque: 'Consultoria em fomento à inovação, desde 2025' },
+];
+
+const noProjeto = [
+  'Perguntas de auditoria sobre documentos, responsáveis e comprovação.',
+  'Leitura financeira de carência, garantias e capacidade de pagamento.',
+  'Experiência de quem dirigiu as finanças de uma empresa de base científica.',
+];
+
+// TODO(Pedro): frase de assinatura opcional (blueprint 4.4). Mudar para true depois de aprovar.
+const MOSTRAR_ASSINATURA = false;
+const assinatura = 'Nexialista por formação e por escolha: conectar negócio, tecnologia e finanças é o centro do trabalho.';
+---
+
+<BaseLayout
+  titulo="Sobre a Argondizzo | Pedro de Almeida Neto, CFI-PRO"
+  descricao="Consultoria em fomento à inovação conduzida por Pedro de Almeida Neto, administrador com experiência em auditoria, controle e finanças."
+  jsonLd={[breadcrumbList(migalhas)]}
+>
+  <section class="perfil secao--grafite" aria-labelledby="sobre-h1">
+    <div class="conteiner perfil__grade">
+      <div class="perfil__texto">
+        <Breadcrumb itens={migalhas} />
+        <h1 id="sobre-h1">Sobre a Argondizzo</h1>
+        <p class="perfil__lead">{sobre.titulo}</p>
+        {sobre.paragrafos.map((p) => <p set:html={negrito(p)} />)}
+        {MOSTRAR_ASSINATURA && <p class="perfil__assinatura">{assinatura}</p>}
+        <a class="link-seta" href={CONTATO.linkedinPedro} target="_blank" rel="noopener">
+          <Icone nome="linkedin" tamanho={20} />
+          {sobre.linkLinkedin}
+        </a>
+      </div>
+      <div class="perfil__foto">
+        <picture>
+          <source
+            type="image/webp"
+            srcset="/img/pedro-almeida-neto-800.webp 800w, /img/pedro-almeida-neto-1200.webp 1200w"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+          />
+          <img
+            src="/img/pedro-almeida-neto-800.jpg"
+            srcset="/img/pedro-almeida-neto-800.jpg 800w, /img/pedro-almeida-neto-1200.jpg 1200w"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            alt={PESSOA.fotoAlt}
+            width="800"
+            height="1200"
+            fetchpriority="high"
+          />
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--branco" aria-labelledby="trajetoria-titulo">
+    <div class="conteiner duas-colunas">
+      <div>
+        <CabecalhoSecao id="trajetoria-titulo" sobretitulo="Trajetória" titulo="De auditoria e finanças ao fomento à inovação" />
+        <ol class="trajetoria">
+          {
+            trajetoria.map((t) => (
+              <li>
+                <strong>{t.onde}</strong>
+                <span>{t.oque}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <div class="painel">
+          <h2 class="painel__titulo">Como essa trajetória aparece no seu projeto</h2>
+          <ul class="lista-check" role="list">
+            {
+              noProjeto.map((t) => (
+                <li>
+                  <Icone nome="check" tamanho={20} />
+                  <span>{t}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="painel painel--credencial">
+          <h2 class="painel__titulo">Credencial</h2>
+          <p>
+            <strong>{PESSOA.credencial}</strong><br />
+            {PESSOA.credencialEmissor}, emitida em 08/05/2026.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--fundo" aria-labelledby="empresa-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="empresa-titulo" titulo="Dados da empresa" />
+      <dl class="dados-empresa">
+        <div><dt>Razão social</dt><dd>{SITE.razaoSocial}</dd></div>
+        <div><dt>CNPJ</dt><dd>{SITE.cnpj}</dd></div>
+        <div><dt>Sede</dt><dd>{SITE.cidade}, {SITE.ufNome}</dd></div>
+        <div><dt>Atuação</dt><dd>Todo o Brasil, com reuniões on-line e visitas quando o projeto pede</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <CtaFinal origem="sobre_final" />
+</BaseLayout>
+
+<style>
+  .perfil {
+    position: relative;
+    overflow: hidden;
+    padding-top: 24px;
+  }
+
+  .perfil__grade {
+    display: grid;
+  }
+
+  .perfil__texto {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 2.5rem;
+  }
+
+  .perfil__texto p {
+    max-width: 60ch;
+  }
+
+  .perfil__texto :global(strong) {
+    color: var(--branco);
+  }
+
+  .perfil__lead {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    color: var(--dourado);
+    font-weight: 700;
+  }
+
+  .perfil__assinatura {
+    font-style: italic;
+    color: var(--branco);
+  }
+
+  .perfil__foto {
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .perfil__foto img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+    object-position: center 15%;
+  }
+
+  .perfil__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--grafite) 0%, rgb(43 43 43 / 0) 30%);
+  }
+
+  @media (min-width: 1024px) {
+    .perfil {
+      padding-top: 40px;
+    }
+
+    .perfil__grade {
+      grid-template-columns: 7fr 5fr;
+      gap: 3rem;
+    }
+
+    .perfil__texto {
+      padding-bottom: 96px;
+    }
+
+    .perfil__foto {
+      margin: -40px calc(-1 * var(--gutter)) 0 0;
+    }
+
+    .perfil__foto img {
+      height: 100%;
+      max-height: none;
+    }
+
+    .perfil__foto::after {
+      background:
+        linear-gradient(90deg, var(--grafite) 0%, rgb(43 43 43 / 0.5) 25%, rgb(43 43 43 / 0) 55%),
+        linear-gradient(0deg, var(--grafite) 0%, rgb(43 43 43 / 0) 20%);
+    }
+  }
+
+  .duas-colunas {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 1024px) {
+    .duas-colunas {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+
+  .trajetoria {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--dourado);
+  }
+
+  .trajetoria li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 1.25rem 1.5rem;
+  }
+
+  .trajetoria li::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 0.5em;
+    width: 10px;
+    height: 10px;
+    background: var(--grafite);
+    border: 2px solid var(--dourado);
+    border-radius: 50%;
+  }
+
+  .trajetoria strong {
+    color: var(--grafite);
+  }
+
+  .painel {
+    padding: 2rem;
+    background: var(--fundo);
+    border-top: 2px solid var(--dourado);
+  }
+
+  .painel + .painel {
+    margin-top: 1.25rem;
+  }
+
+  .painel__titulo {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .painel p:last-child {
+    margin: 0;
+  }
+
+  .painel strong {
+    color: var(--grafite);
+  }
+
+  .lista-check {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista-check li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .lista-check li :global(.icone) {
+    margin-top: 0.3em;
+    color: var(--dourado-texto);
+  }
+
+  .dados-empresa {
+    display: grid;
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .dados-empresa {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .dados-empresa dt {
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dourado-texto);
+  }
+
+  .dados-empresa dd {
+    margin: 0.25rem 0 0;
+    color: var(--grafite);
+  }
+</style>

@@ -92,6 +92,18 @@ const servicos = defineCollection({
   }),
 });
 
+/** As 7 etapas do método (blueprint 4.3), uma por arquivo. */
+const etapas = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/etapas' }),
+  schema: z.object({
+    ordem: z.number(),
+    titulo: z.string(),
+    fazemos: z.string(),
+    empresaFornece: z.string(),
+    avanco: z.string(),
+  }),
+});
+
 /** Perguntas frequentes da página inicial (uma por arquivo; a resposta é o corpo). */
 const faq = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/faq' }),
@@ -112,4 +124,4 @@ const casos = defineCollection({
   }),
 });
 
-export const collections = { paginas, servicos, faq, casos };
+export const collections = { paginas, servicos, etapas, faq, casos };

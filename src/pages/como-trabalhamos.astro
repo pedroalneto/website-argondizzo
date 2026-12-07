@@ -1,0 +1,129 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabecalhoPagina from '../components/CabecalhoPagina.astro';
+import CabecalhoSecao from '../components/CabecalhoSecao.astro';
+import ProcessTimeline from '../components/ProcessTimeline.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import Icone from '../components/Icone.astro';
+import { breadcrumbList } from '../data/schema';
+
+const etapas = (await getCollection('etapas')).sort((a, b) => a.data.ordem - b.data.ordem);
+const credito = await getEntry('servicos', 'credito-inovacao-finep');
+const entregas = credito?.data.entregas ?? [];
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Como trabalhamos', href: '/como-trabalhamos/' },
+];
+const pedimos = [
+  'Um responsável técnico.',
+  'Um responsável financeiro.',
+  'Dados validados.',
+  'Decisões nos prazos combinados.',
+];
+---
+
+<BaseLayout
+  titulo="Como trabalhamos | Argondizzo"
+  descricao="Do diagnóstico à prestação de contas: etapas, entregas e responsabilidades de cada lado em um projeto de fomento à inovação."
+  jsonLd={[breadcrumbList(migalhas)]}
+>
+  <CabecalhoPagina
+    migalhas={migalhas}
+    sobretitulo="Método"
+    h1="Como trabalhamos: da primeira conversa à prestação de contas"
+    subtitulo="Você acompanha cada etapa e sabe o que precisa decidir. Responsabilidades e entregas são acordadas antes da contratação."
+  />
+
+  <section class="secao secao--branco" aria-labelledby="etapas-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="etapas-titulo" titulo="As sete etapas de um projeto" />
+      <ProcessTimeline etapas={etapas} />
+    </div>
+  </section>
+
+  <section class="secao secao--fundo">
+    <div class="conteiner blocos">
+      <div class="bloco">
+        <h2 class="bloco__titulo">O que você recebe em um projeto de crédito à inovação</h2>
+        <ol class="lista-numerada">
+          {entregas.map((e) => <li>{e}</li>)}
+        </ol>
+        <a class="link-seta" href="/servicos/credito-inovacao-finep/">
+          Conhecer a rota de crédito à inovação <Icone nome="seta-direita" tamanho={18} />
+        </a>
+      </div>
+      <div class="bloco">
+        <h2 class="bloco__titulo">O que pedimos da sua empresa</h2>
+        <ul class="lista-check" role="list">
+          {
+            pedimos.map((p) => (
+              <li>
+                <Icone nome="check" tamanho={20} />
+                <span>{p}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal origem="como_trabalhamos_final" />
+</BaseLayout>
+
+<style>
+  .blocos {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .blocos {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .bloco {
+    padding: 2rem;
+    background: var(--branco);
+    border-top: 2px solid var(--dourado);
+    box-shadow: var(--sombra);
+  }
+
+  .bloco__titulo {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .lista-numerada {
+    padding-left: 1.25rem;
+  }
+
+  .lista-numerada li {
+    margin-bottom: 0.5rem;
+  }
+
+  .lista-numerada li::marker {
+    color: var(--dourado-texto);
+    font-weight: 700;
+  }
+
+  .lista-check {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista-check li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .lista-check li :global(.icone) {
+    margin-top: 0.3em;
+    color: var(--dourado-texto);
+  }
+</style>
