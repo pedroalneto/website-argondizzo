@@ -1,0 +1,54 @@
+---
+import { PESSOA } from '../data/site';
+
+interface Props {
+  /** Fundo da seção onde o cartão aparece. */
+  tom?: 'claro' | 'grafite';
+}
+const { tom = 'claro' } = Astro.props;
+---
+
+<div class:list={['autor', `autor--${tom}`]}>
+  <picture>
+    <source srcset="/img/pedro-almeida-neto-quadrado-600.webp" type="image/webp" />
+    <img
+      src="/img/pedro-almeida-neto-quadrado-600.jpg"
+      alt={PESSOA.fotoAlt}
+      width="600"
+      height="600"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <div class="autor__texto">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .autor {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .autor img {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--raio);
+    border-bottom: 3px solid var(--dourado);
+  }
+
+  .autor__texto :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .autor {
+      grid-template-columns: minmax(240px, 5fr) 7fr;
+      gap: 3.5rem;
+    }
+  }
+</style>

@@ -41,6 +41,12 @@ for (const largura of [360, 1440]) {
       const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] });
       return res.violations.map((v) => `${v.id}: ${v.nodes.length}x (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')})`);
     });
+    // rola a página para carregar imagens com loading="lazy" antes da captura
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForLoadState('networkidle');
     const nome = `${caminho.replace(/\//g, '_') || '_'}-${largura}`;
     await page.screenshot({ path: `/tmp/capturas/${nome}.png`, fullPage: true });
     const ok = !r.rolagem && r.pequenos.length === 0 && r.h1 === 1 && axe.length === 0;

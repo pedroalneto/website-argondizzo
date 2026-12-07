@@ -1,0 +1,88 @@
+---
+import Icone, { type NomeIcone } from './Icone.astro';
+
+interface Cartao {
+  titulo: string;
+  texto: string;
+  icone?: NomeIcone;
+}
+interface Props {
+  cartoes: Cartao[];
+  colunas?: 2 | 3 | 4;
+  /** Fundo do cartão: branco (padrão, para seções em #F7F5F1) ou fundo (para seções brancas). */
+  tom?: 'branco' | 'fundo';
+}
+const { cartoes, colunas = 3, tom = 'branco' } = Astro.props;
+---
+
+<ul class:list={['grade-cartoes', `grade-cartoes--${colunas}`]} role="list">
+  {
+    cartoes.map((c) => (
+      <li class:list={['cartao', `cartao--${tom}`]}>
+        {c.icone && (
+          <span class="cartao__icone">
+            <Icone nome={c.icone} tamanho={32} />
+          </span>
+        )}
+        <h3 class="cartao__titulo">{c.titulo}</h3>
+        <p class="cartao__texto">{c.texto}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grade-cartoes {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .grade-cartoes--2,
+    .grade-cartoes--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grade-cartoes--3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grade-cartoes--4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .cartao {
+    padding: 1.75rem;
+    border-top: 2px solid var(--dourado);
+    border-radius: 0 0 var(--raio) var(--raio);
+  }
+
+  .cartao--branco {
+    background: var(--branco);
+    box-shadow: var(--sombra);
+  }
+
+  .cartao--fundo {
+    background: var(--fundo);
+  }
+
+  .cartao__icone {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--dourado);
+  }
+
+  .cartao__titulo {
+    font-size: 1.25rem;
+  }
+
+  .cartao__texto {
+    margin: 0;
+  }
+</style>

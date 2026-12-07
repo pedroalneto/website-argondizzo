@@ -1,0 +1,56 @@
+---
+interface Props {
+  titulo: string;
+  nivel?: 'h2' | 'h3';
+}
+const { titulo, nivel: Tag = 'h3' } = Astro.props;
+---
+
+<aside class="exemplo" aria-label={`Exemplo ilustrativo: ${titulo}`}>
+  <span class="exemplo__selo">Exemplo ilustrativo</span>
+  <Tag class="exemplo__titulo">{titulo}</Tag>
+  <div class="exemplo__texto"><slot /></div>
+</aside>
+
+<style>
+  .exemplo {
+    position: relative;
+    max-width: 52rem;
+    padding: 2rem 1.75rem 1.75rem;
+    background: var(--grafite);
+    color: var(--texto-sobre-grafite);
+    border-radius: var(--raio);
+    /* desenho de linha no estilo planta técnica */
+    background-image:
+      linear-gradient(rgb(199 162 106 / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(199 162 106 / 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .exemplo__selo {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--dourado);
+    border-radius: 999px;
+    color: var(--dourado);
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    letter-spacing: var(--sobretitulo-espaco);
+    text-transform: uppercase;
+  }
+
+  .exemplo__titulo {
+    color: var(--branco);
+  }
+
+  .exemplo__texto :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .exemplo {
+      padding: 2.5rem;
+    }
+  }
+</style>

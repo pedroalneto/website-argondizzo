@@ -1,0 +1,98 @@
+---
+import Icone from './Icone.astro';
+
+interface Props {
+  fazSentidoTitulo: string;
+  fazSentido: string[];
+  talvezNaoTitulo: string;
+  talvezNao: string[];
+  talvezNaoNota?: string;
+}
+const { fazSentidoTitulo, fazSentido, talvezNaoTitulo, talvezNao, talvezNaoNota } = Astro.props;
+---
+
+<div class="encaixe">
+  <div class="encaixe__bloco encaixe__bloco--sim">
+    <h3>{fazSentidoTitulo}</h3>
+    <ul role="list">
+      {
+        fazSentido.map((t) => (
+          <li>
+            <Icone nome="check" tamanho={20} />
+            <span>{t}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="encaixe__bloco encaixe__bloco--nao">
+    <h3>{talvezNaoTitulo}</h3>
+    <ul role="list">
+      {
+        talvezNao.map((t) => (
+          <li>
+            <Icone nome="x-circulo" tamanho={20} />
+            <span>{t}</span>
+          </li>
+        ))
+      }
+    </ul>
+    {talvezNaoNota && <p class="encaixe__nota">{talvezNaoNota}</p>}
+  </div>
+</div>
+
+<style>
+  .encaixe {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .encaixe {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .encaixe__bloco {
+    padding: 1.75rem;
+    border-radius: var(--raio);
+  }
+
+  .encaixe__bloco--sim {
+    background: var(--branco);
+    border-top: 2px solid var(--dourado);
+    box-shadow: var(--sombra);
+  }
+
+  .encaixe__bloco--nao {
+    border: 1px solid var(--linha);
+    background: transparent;
+  }
+
+  .encaixe h3 {
+    font-size: 1.25rem;
+  }
+
+  .encaixe ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .encaixe li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .encaixe li :global(.icone) {
+    margin-top: 0.3em;
+    color: var(--dourado-texto);
+  }
+
+  .encaixe__nota {
+    margin: 1rem 0 0;
+    font-style: italic;
+  }
+</style>

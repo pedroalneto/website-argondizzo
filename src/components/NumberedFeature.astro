@@ -1,0 +1,63 @@
+---
+interface Props {
+  itens: { titulo: string; texto: string }[];
+}
+const { itens } = Astro.props;
+---
+
+<ol class="diferenciais" role="list">
+  {
+    itens.map((item, i) => (
+      <li class="diferencial">
+        <span class="diferencial__numero" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div>
+          <h3 class="diferencial__titulo">{item.titulo}</h3>
+          <p>{item.texto}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .diferenciais {
+    display: grid;
+    gap: 2.5rem 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .diferenciais {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .diferencial {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  /* Números grandes: em fundo claro usam o dourado-texto (o dourado puro não passa no contraste) */
+  .diferencial__numero {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dourado-texto);
+    padding-top: 0.25rem;
+    border-top: 2px solid var(--dourado);
+  }
+
+  .diferencial__titulo {
+    font-size: 1.25rem;
+  }
+
+  .diferencial p {
+    margin: 0;
+  }
+</style>

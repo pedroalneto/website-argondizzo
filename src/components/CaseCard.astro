@@ -1,0 +1,50 @@
+---
+// Só renderiza casos com published: true (exige autorização escrita do cliente).
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  caso: CollectionEntry<'casos'>;
+}
+const { caso } = Astro.props;
+const d = caso.data;
+---
+
+{
+  d.published && (
+    <article class="caso">
+      <h3>{d.empresa}</h3>
+      <dl>
+        <dt>Desafio</dt>
+        <dd>{d.desafio}</dd>
+        <dt>Trabalho da consultoria</dt>
+        <dd>{d.trabalho}</dd>
+        <dt>Estágio comprovado</dt>
+        <dd>{d.estagio}</dd>
+        {d.resultado && (
+          <>
+            <dt>Resultado</dt>
+            <dd>{d.resultado}</dd>
+          </>
+        )}
+      </dl>
+    </article>
+  )
+}
+
+<style>
+  .caso {
+    padding: 1.75rem;
+    background: var(--branco);
+    border-top: 2px solid var(--dourado);
+    box-shadow: var(--sombra);
+  }
+
+  dt {
+    font-weight: 700;
+    color: var(--grafite);
+  }
+
+  dd {
+    margin: 0 0 1rem;
+  }
+</style>
