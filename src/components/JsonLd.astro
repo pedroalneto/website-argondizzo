@@ -1,0 +1,10 @@
+---
+interface Props {
+  dados: Record<string, unknown> | Record<string, unknown>[];
+}
+const { dados } = Astro.props;
+// Escapa "<" para impedir fechamento prematuro da tag script.
+const json = JSON.stringify(dados).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} is:inline />

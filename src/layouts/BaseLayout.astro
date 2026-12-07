@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCTABar from '../components/MobileCTABar.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../data/site';
+import { grafo, organizacao, pessoa } from '../data/schema';
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+  /** Sem menu de navegação: só logo e WhatsApp (páginas de campanha). */
+  semMenu?: boolean;
+  noindex?: boolean;
+  /** Nós JSON-LD adicionais da página (Service, FAQPage, BreadcrumbList...). */
+  jsonLd?: Record<string, unknown>[];
+  /** Esconde a barra fixa inferior do celular. */
+  semBarraCta?: boolean;
+}
+
+const {
+  titulo,
+  descricao = SITE.descricaoPadrao,
+  semMenu = false,
+  noindex = false,
+  jsonLd = [],
+  semBarraCta = false,
+} = Astro.props;
+
+const canonico = new URL(Astro.url.pathname, SITE.url).href;
+const ogImagem = new URL(SITE.ogImagem, SITE.url).href;
+const dadosEstruturados = grafo(organizacao, pessoa, ...jsonLd);
+---
+
+<!doctype html>
+<html lang={SITE.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonico} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#2B2B2B" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.nome} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:image" content={ogImagem} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SITE.ogImagemAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={ogImagem} />
+    <meta name="twitter:image:alt" content={SITE.ogImagemAlt} />
+
+    <JsonLd dados={dadosEstruturados} />
+  </head>
+  <body class:list={{ 'tem-barra-cta': !semBarraCta && !semMenu }}>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <Header semMenu={semMenu} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    {!semBarraCta && !semMenu && <MobileCTABar />}
+  </body>
+</html>

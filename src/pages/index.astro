@@ -1,0 +1,17 @@
+---
+// Página inicial provisória (etapa 2). As 11 seções entram na etapa 3.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CTA } from '../data/site';
+---
+
+<BaseLayout titulo="Fomento como estratégia de investimento em inovação | Argondizzo">
+  <section class="secao secao--grafite">
+    <div class="conteiner">
+      <span class="sobretitulo">Consultoria em fomento à inovação · Porto Alegre/RS</span>
+      <h1>Fomento como estratégia <span class="h1-linha2">de investimento em inovação</span></h1>
+      <div class="botoes">
+        <a class="botao botao--primario" href={CTA.principalHref}>{CTA.principal}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

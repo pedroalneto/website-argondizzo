@@ -1,0 +1,46 @@
+/* Tokens do design system (blueprint, seção 6). Única fonte de cores do site. */
+:root {
+  /* Cores da marca */
+  --grafite: #2b2b2b; /* fundos escuros, títulos, botão primário em fundo claro */
+  --dourado: #c7a26a; /* detalhes, filetes, números, ícones, botão em fundo escuro. NUNCA texto em fundo claro */
+  --texto: #4a4a4a; /* corpo do texto */
+  --branco: #ffffff;
+  --fundo: #f7f5f1; /* seções alternadas */
+  --dourado-texto: #7a5c2c; /* derivado: só links e textos pequenos dourados em fundo claro */
+
+  /* Derivados funcionais (variações das cores da marca) */
+  --texto-sobre-grafite: #e8e6e1; /* corpo em fundo grafite (11,4:1) */
+  --linha: #e4dfd5; /* bordas e divisórias em fundo claro (decoração) */
+  --linha-escura: #444444; /* bordas em fundo grafite (decoração) */
+  --erro: #a3271f; /* mensagens de erro em fundo claro (7,3:1 sobre branco) */
+  --sombra: 0 1px 2px rgb(43 43 43 / 0.06), 0 8px 24px rgb(43 43 43 / 0.06);
+
+  /* Tipografia */
+  --fonte: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --fs-h1: clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem); /* 40–56px */
+  --fs-h2: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem); /* 30–40px */
+  --fs-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); /* 20–24px */
+  --fs-corpo: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem); /* 17–18px */
+  --fs-pequeno: 0.875rem; /* 14px */
+  --lh-h1: 1.1;
+  --lh-h2: 1.2;
+  --lh-h3: 1.3;
+  --lh-corpo: 1.65;
+  --sobretitulo-espaco: 0.12em;
+  --leitura: 68ch;
+
+  /* Layout */
+  --conteiner: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --secao: 64px;
+  --raio: 4px;
+  --toque: 44px;
+  --header-altura: 96px;
+  --cta-bar-altura: 64px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --secao: 96px;
+  }
+}

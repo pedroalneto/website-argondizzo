@@ -1,0 +1,121 @@
+---
+import { SITE, CONTATO, RODAPE_LINKS, whatsappUrl, emailUrl } from '../data/site';
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape secao--grafite">
+  <div class="conteiner rodape__grade">
+    <div class="rodape__marca">
+      <!-- TODO(Pedro): confirmar a versão negativa do logotipo (gerada a partir do original). -->
+      <picture>
+        <source srcset="/img/logo-argondizzo-negativo-header@2x.webp" type="image/webp" />
+        <img
+          src="/img/logo-argondizzo-negativo-header@2x.png"
+          alt={SITE.logoAlt}
+          width="127"
+          height="80"
+          loading="lazy"
+        />
+      </picture>
+    </div>
+
+    <div class="rodape__dados">
+      <p>
+        <strong>{SITE.razaoSocial}</strong><br />
+        {SITE.cidade}, {SITE.uf} · <span class="sem-quebra">CNPJ {SITE.cnpj}</span>
+      </p>
+      <p class="rodape__contatos">
+        <a href={whatsappUrl()} target="_blank" rel="noopener" data-evento="whatsapp_click" data-origem="rodape"
+          >WhatsApp {CONTATO.whatsappExibicao}</a
+        >
+        <span aria-hidden="true">·</span>
+        <a href={emailUrl} data-evento="email_click" data-origem="rodape">E-mail</a>
+        <span aria-hidden="true">·</span>
+        <a href={CONTATO.linkedinPedro} target="_blank" rel="noopener">LinkedIn de Pedro</a>
+      </p>
+    </div>
+
+    <nav class="rodape__nav" aria-label="Rodapé">
+      <ul>
+        {
+          RODAPE_LINKS.map((l) => (
+            <li>
+              <a href={l.href}>{l.rotulo}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <div class="conteiner">
+    <p class="rodape__base">© {ano} {SITE.razaoSocial}</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    padding-block: 56px 32px;
+    font-size: 1rem;
+  }
+
+  .rodape__grade {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .rodape__marca img {
+    width: auto;
+    height: 80px;
+  }
+
+  .rodape strong {
+    color: var(--branco);
+  }
+
+  .rodape__contatos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+  }
+
+  .rodape a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+    color: var(--dourado);
+  }
+
+  .rodape__nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .rodape__nav a {
+    color: var(--texto-sobre-grafite);
+  }
+
+  .rodape__base {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--linha-escura);
+    margin-bottom: 0;
+    font-size: var(--fs-pequeno);
+  }
+
+  .sem-quebra {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) {
+    .rodape__grade {
+      grid-template-columns: auto 1fr auto;
+      align-items: start;
+      gap: 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CTA, MENU } from '../data/site';
+---
+
+<BaseLayout titulo="Página não encontrada | Argondizzo" noindex>
+  <section class="secao secao--fundo">
+    <div class="conteiner leitura">
+      <span class="sobretitulo">Erro 404</span>
+      <h1>Página não encontrada</h1>
+      <p>O endereço pode ter mudado ou não existe mais. Veja abaixo os caminhos principais do site.</p>
+      <ul class="lista-404">
+        <li><a href="/">Página inicial</a></li>
+        {
+          MENU.map((item) => (
+            <li>
+              <a href={item.href}>{item.rotulo}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="botoes">
+        <a class="botao botao--primario" href={CTA.principalHref}>{CTA.principal}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lista-404 {
+    padding-left: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .lista-404 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+  }
+</style>
