@@ -62,6 +62,36 @@ const paginas = defineCollection({
   }),
 });
 
+/** Páginas de rota de fomento (blueprint 4.2). Estrutura renderizada por ServiceLayout. */
+const servicos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/servicos' }),
+  schema: z.object({
+    ordem: z.number(),
+    fase: z.number().default(1),
+    titulo: z.string().describe('Title da página (SEO)'),
+    descricao: z.string().describe('Meta description'),
+    rotulo: z.string().describe('Nome curto da rota em cartões e no menu'),
+    resumo: z.string().describe('Texto do cartão da rota na visão geral'),
+    tipoServico: z.string().describe('serviceType do JSON-LD'),
+    h1: z.string(),
+    subtitulo: z.string(),
+    quandoAvaliar: z.array(z.string()),
+    analisamos: z.array(z.string()),
+    entregas: z.array(z.string()),
+    exemplo: z.object({ titulo: z.string(), texto: z.string() }).optional(),
+    referencia: z
+      .object({
+        titulo: z.string().default('Referência pública'),
+        texto: z.string(),
+        consultadoEm: z.string().describe('Data da consulta à fonte oficial (DD/MM/AAAA)'),
+        fonteNome: z.string(),
+        fonteUrl: z.url(),
+      })
+      .optional(),
+    faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })),
+  }),
+});
+
 /** Perguntas frequentes da página inicial (uma por arquivo; a resposta é o corpo). */
 const faq = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/faq' }),
@@ -82,4 +112,4 @@ const casos = defineCollection({
   }),
 });
 
-export const collections = { paginas, faq, casos };
+export const collections = { paginas, servicos, faq, casos };

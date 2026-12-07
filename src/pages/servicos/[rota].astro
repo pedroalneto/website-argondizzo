@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import ServiceLayout from '../../layouts/ServiceLayout.astro';
+
+export async function getStaticPaths() {
+  const rotas = (await getCollection('servicos', (r) => r.data.fase === 1)).sort((a, b) => a.data.ordem - b.data.ordem);
+  return rotas.map((rota) => ({
+    params: { rota: rota.id },
+    props: { rota, outras: rotas.filter((r) => r.id !== rota.id) },
+  }));
+}
+
+const { rota, outras } = Astro.props;
+---
+
+<ServiceLayout rota={rota} outras={outras} />

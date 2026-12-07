@@ -1,11 +1,11 @@
 ---
 import Icone from './Icone.astro';
-import { CTA, whatsappUrl } from '../data/site';
+import { CTA, whatsappUrl, ctaHref } from '../data/site';
 ---
 
 <aside class="barra-cta" data-barra-cta aria-label="Contato rápido">
   <a
-    href={CTA.principalHref}
+    href={ctaHref(Astro.url.pathname)}
     class="botao botao--dourado barra-cta__principal"
     data-evento="cta_diagnostico_click"
     data-origem="barra_celular">{CTA.principal}</a

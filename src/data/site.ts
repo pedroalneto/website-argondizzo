@@ -47,7 +47,7 @@ export const PESSOA = {
 
 export const CTA = {
   principal: 'Solicitar diagnóstico',
-  principalHref: '/#contato',
+  principalHref: '/diagnostico/',
   servicos: 'Conhecer os serviços',
   metodo: 'Ver como trabalhamos',
 } as const;
@@ -77,3 +77,6 @@ export const RODAPE_LINKS = [
   { rotulo: 'Sobre', href: '/sobre/' },
   { rotulo: 'Privacidade', href: '/privacidade/' },
 ] as const;
+
+/** Destino do CTA principal: na página inicial, a seção Contato; nas demais, a página de diagnóstico. */
+export const ctaHref = (caminho: string): string => (caminho === '/' ? '#contato' : CTA.principalHref);

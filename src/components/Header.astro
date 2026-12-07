@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { MENU, CTA, SITE, whatsappUrl } from '../data/site';
+import { MENU, CTA, SITE, whatsappUrl, ctaHref } from '../data/site';
 
 interface Props {
   semMenu?: boolean;
@@ -91,7 +91,7 @@ const ativo = (href: string) => (href === '/' ? atual === '/' : atual.startsWith
               )}
             </ul>
             <a
-              href={CTA.principalHref}
+              href={ctaHref(Astro.url.pathname)}
               class="botao botao--primario nav__cta"
               data-evento="cta_diagnostico_click"
               data-origem="header"
