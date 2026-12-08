@@ -62,7 +62,9 @@ async function verificarTurnstile(token: string, ip: string | null): Promise<boo
 }
 
 async function enviarEmail(lead: Lead): Promise<boolean> {
-  if (!RESEND_API_KEY) {
+  // Remove espaços, quebras de linha e aspas que costumam vir junto ao colar a chave no painel.
+  const chave = (RESEND_API_KEY ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
+  if (!chave) {
     console.error('[lead] RESEND_API_KEY ausente: e-mail não enviado.');
     return false;
   }
@@ -79,7 +81,7 @@ async function enviarEmail(lead: Lead): Promise<boolean> {
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       // Enquanto o domínio não estiver verificado no Resend, use o remetente de testes (onboarding@resend.dev).
       from: `Site Argondizzo <${LEAD_FROM_EMAIL || 'onboarding@resend.dev'}>`,
@@ -90,7 +92,18 @@ async function enviarEmail(lead: Lead): Promise<boolean> {
       text: texto,
     }),
   });
-  if (!r.ok) console.error('[lead] Resend recusou o envio:', r.status, await r.text());
+  if (!r.ok) {
+    console.error('[lead] Resend recusou o envio:', r.status, await r.text());
+    if (r.status === 401) {
+      // Diagnóstico sem expor a chave: só o formato.
+      console.error('[lead] Formato da chave:', {
+        comecaComRe_: chave.startsWith('re_'),
+        tamanho: chave.length,
+        temCaracteresMascarados: /[*•…]/.test(chave),
+        temEspacoInterno: /\s/.test(chave),
+      });
+    }
+  }
   return r.ok;
 }
 
