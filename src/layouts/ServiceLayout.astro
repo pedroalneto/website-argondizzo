@@ -1,0 +1,290 @@
+---
+// Modelo das páginas de rota (blueprint 4.2).
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import CabecalhoPagina from '../components/CabecalhoPagina.astro';
+import CabecalhoSecao from '../components/CabecalhoSecao.astro';
+import IllustrativeExample from '../components/IllustrativeExample.astro';
+import FAQ from '../components/FAQ.astro';
+import RouteCard from '../components/RouteCard.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import Icone from '../components/Icone.astro';
+import { CTA } from '../data/site';
+import { breadcrumbList, faqPage, servico } from '../data/schema';
+
+interface Props {
+  rota: CollectionEntry<'servicos'>;
+  outras: CollectionEntry<'servicos'>[];
+}
+const { rota, outras } = Astro.props;
+const d = rota.data;
+const url = `/servicos/${rota.id}/`;
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Serviços', href: '/servicos/' },
+  { nome: d.rotulo, href: url },
+];
+const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+---
+
+<BaseLayout
+  titulo={d.titulo}
+  descricao={d.descricao}
+  jsonLd={[
+    servico({ nome: d.rotulo, tipo: d.tipoServico, descricao: d.descricao, url }),
+    breadcrumbList(migalhas),
+    faqPage(d.faq),
+  ]}
+>
+  <!-- 1. Breadcrumb, H1, subtítulo, botão -->
+  <CabecalhoPagina migalhas={migalhas} sobretitulo="Rota de fomento" h1={d.h1} subtitulo={d.subtitulo}>
+    <div class="botoes">
+      <a class="botao botao--primario" href={CTA.principalHref} data-evento="cta_diagnostico_click" data-origem={`servico_${rota.id}`}
+        >Conversar sobre meu projeto</a
+      >
+    </div>
+  </CabecalhoPagina>
+
+  <!-- 2. Quando vale avaliar / 3. O que analisamos -->
+  <section class="secao secao--branco">
+    <div class="conteiner duas-colunas">
+      <div>
+        <CabecalhoSecao titulo="Quando vale avaliar" />
+        <ul class="lista-check" role="list">
+          {
+            d.quandoAvaliar.map((t) => (
+              <li>
+                <Icone nome="check" tamanho={20} />
+                <span>{t}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="painel">
+        <h2 class="painel__titulo">O que analisamos antes de investir na elaboração</h2>
+        <ul class="lista-filete">
+          {d.analisamos.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Como a Argondizzo ajuda -->
+  <section class="secao secao--fundo">
+    <div class="conteiner">
+      <CabecalhoSecao titulo="Como a Argondizzo ajuda" />
+      <ol class="entregas">
+        {
+          d.entregas.map((t, i) => (
+            <li>
+              <span class="entregas__numero" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span>{t}</span>
+            </li>
+          ))
+        }
+      </ol>
+      {
+        d.exemplo && (
+          <div class="exemplo-rota">
+            <IllustrativeExample titulo={d.exemplo.titulo}>
+              <p>{d.exemplo.texto}</p>
+            </IllustrativeExample>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 5. Referência pública -->
+  {
+    d.referencia && (
+      <section class="secao secao--branco">
+        <div class="conteiner">
+          <aside class="referencia" aria-labelledby="referencia-titulo">
+            <h2 id="referencia-titulo" class="referencia__titulo">
+              {d.referencia.titulo}
+            </h2>
+            <p>{d.referencia.texto}</p>
+            <p class="referencia__fonte">
+              Fonte:{' '}
+              <a href={d.referencia.fonteUrl} target="_blank" rel="noopener">
+                {d.referencia.fonteNome}
+              </a>
+              , consultada em {d.referencia.consultadoEm}. Confira as condições vigentes antes de decidir.
+            </p>
+          </aside>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 6. Perguntas frequentes da rota -->
+  <section class:list={['secao', d.referencia ? 'secao--fundo' : 'secao--branco']}>
+    <div class="conteiner">
+      <CabecalhoSecao titulo="Perguntas frequentes" />
+      <FAQ itens={d.faq.map((f) => ({ pergunta: f.pergunta, respostaHtml: `<p>${escapar(f.resposta)}</p>` }))} />
+    </div>
+  </section>
+
+  <!-- 7. CTA final + outras rotas -->
+  <CtaFinal origem={`servico_${rota.id}_final`} botao="Conversar sobre meu projeto" />
+
+  <section class="secao secao--branco" aria-labelledby="outras-rotas">
+    <div class="conteiner">
+      <CabecalhoSecao id="outras-rotas" titulo="Outras rotas de fomento" />
+      <ul class="grade-rotas" role="list">
+        {
+          outras.map((o) => (
+            <li>
+              <RouteCard titulo={o.data.rotulo} texto={o.data.resumo} href={`/servicos/${o.id}/`} rotuloLink="Conhecer a rota" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .duas-colunas {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 1024px) {
+    .duas-colunas {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+
+  .lista-check {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista-check li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .lista-check li :global(.icone) {
+    margin-top: 0.3em;
+    color: var(--dourado-texto);
+  }
+
+  .painel {
+    padding: 2rem;
+    background: var(--fundo);
+    border-top: 2px solid var(--dourado);
+    border-radius: 0 0 var(--raio) var(--raio);
+  }
+
+  .painel__titulo {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    margin-bottom: 1.25rem;
+  }
+
+  .lista-filete {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista-filete li {
+    padding: 0.625rem 0 0.625rem 1.25rem;
+    border-bottom: 1px solid var(--linha);
+    position: relative;
+  }
+
+  .lista-filete li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.35em;
+    width: 8px;
+    height: 2px;
+    background: var(--dourado);
+  }
+
+  .entregas {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .entregas {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .entregas {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+  }
+
+  .entregas li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: var(--branco);
+    border-top: 2px solid var(--dourado);
+    box-shadow: var(--sombra);
+    color: var(--grafite);
+    font-weight: 700;
+  }
+
+  .entregas__numero {
+    color: var(--dourado-texto);
+    font-size: 1.5rem;
+  }
+
+  .exemplo-rota {
+    margin-top: 3rem;
+  }
+
+  .referencia {
+    max-width: 52rem;
+    padding: 2rem;
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--dourado);
+    border-radius: var(--raio);
+  }
+
+  .referencia__titulo {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .referencia__fonte {
+    margin: 0;
+    font-size: var(--fs-pequeno);
+  }
+
+  .grade-rotas {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .grade-rotas {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

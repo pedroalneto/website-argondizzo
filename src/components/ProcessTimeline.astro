@@ -1,0 +1,131 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  etapas: CollectionEntry<'etapas'>[];
+}
+const { etapas } = Astro.props;
+---
+
+<ol class="linha-tempo">
+  {
+    etapas.map((e) => (
+      <li class="etapa">
+        <span class="etapa__numero" aria-hidden="true">
+          {e.data.ordem}
+        </span>
+        <div class="etapa__corpo">
+          <h3 class="etapa__titulo">
+            <span class="sr-only">Etapa {e.data.ordem}: </span>
+            {e.data.titulo}
+          </h3>
+          <dl class="etapa__dados">
+            <div>
+              <dt>O que fazemos</dt>
+              <dd>{e.data.fazemos}</dd>
+            </div>
+            <div>
+              <dt>O que a empresa fornece</dt>
+              <dd>{e.data.empresaFornece}</dd>
+            </div>
+            <div class="etapa__avanco">
+              <dt>Como sabemos que avançou</dt>
+              <dd>{e.data.avanco}</dd>
+            </div>
+          </dl>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .linha-tempo {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .etapa {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* linha vertical ligando as etapas */
+  .etapa:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 23px;
+    top: 48px;
+    bottom: 0;
+    width: 2px;
+    background: var(--dourado);
+  }
+
+  .etapa__numero {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--grafite);
+    color: var(--dourado);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .etapa__titulo {
+    margin: 0.5rem 0 1rem;
+  }
+
+  .etapa__dados {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .etapa__dados dt {
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dourado-texto);
+  }
+
+  .etapa__dados dd {
+    margin: 0.25rem 0 0;
+  }
+
+  .etapa__avanco {
+    padding: 0.75rem 1rem;
+    background: var(--fundo);
+    border-left: 2px solid var(--dourado);
+  }
+
+  @media (min-width: 1024px) {
+    .etapa {
+      grid-template-columns: 64px 1fr;
+      gap: 2rem;
+    }
+
+    .etapa:not(:last-child)::before {
+      left: 31px;
+      top: 64px;
+    }
+
+    .etapa__numero {
+      width: 64px;
+      height: 64px;
+      font-size: 1.5rem;
+    }
+
+    .etapa__dados {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+</style>

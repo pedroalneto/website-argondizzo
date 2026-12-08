@@ -1,0 +1,48 @@
+---
+import type { Migalha } from '../data/schema';
+
+interface Props {
+  itens: Migalha[];
+}
+const { itens } = Astro.props;
+---
+
+<nav class="migalhas" aria-label="Você está em">
+  <ol>
+    {
+      itens.map((item, i) => (
+        <li>
+          {i < itens.length - 1 ? <a href={item.href}>{item.nome}</a> : <span aria-current="page">{item.nome}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .migalhas ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-pequeno);
+  }
+
+  .migalhas li + li::before {
+    content: '/';
+    margin-inline: 0.5rem;
+    color: var(--dourado);
+  }
+
+  .migalhas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+  }
+
+  .migalhas span {
+    color: var(--texto-sobre-grafite);
+  }
+</style>

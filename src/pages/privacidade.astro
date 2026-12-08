@@ -1,0 +1,87 @@
+---
+// TODO(Pedro): o texto final deve ser validado por advogado (blueprint 4.9).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabecalhoPagina from '../components/CabecalhoPagina.astro';
+import { CONTATO, SITE, emailUrl } from '../data/site';
+import { breadcrumbList } from '../data/schema';
+
+const ATUALIZADO_EM = '07/12/2026';
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Privacidade', href: '/privacidade/' },
+];
+---
+
+<BaseLayout
+  titulo="Aviso de privacidade | Argondizzo"
+  descricao="Como a Argondizzo Consultoria e Fomento trata os dados enviados pelo formulário de diagnóstico e pelos canais de contato do site."
+  jsonLd={[breadcrumbList(migalhas)]}
+>
+  <CabecalhoPagina migalhas={migalhas} h1="Aviso de privacidade" subtitulo={`Última atualização: ${ATUALIZADO_EM}.`} />
+
+  <section class="secao secao--branco">
+    <div class="conteiner leitura texto-legal">
+      <h2>1. Quem somos</h2>
+      <p>
+        O controlador dos dados é a {SITE.razaoSocial}, CNPJ {SITE.cnpj}, com sede em {SITE.cidade}/{SITE.uf}. Para assuntos
+        relacionados aos seus dados, escreva para <a href={emailUrl}>{CONTATO.email}</a>.
+      </p>
+
+      <h2>2. Dados que coletamos</h2>
+      <p>
+        No formulário de diagnóstico: nome, empresa, cargo, e-mail, WhatsApp ou telefone, cidade e estado, a descrição do projeto,
+        o estágio, as faixas de investimento e de faturamento, o prazo de decisão e como você conheceu a Argondizzo. Também
+        tratamos as mensagens que você envia por WhatsApp ou e-mail.
+      </p>
+      <p>
+        Pedimos que envie só uma descrição inicial. Documentos confidenciais ficam para uma conversa posterior.
+      </p>
+
+      <h2>3. Para que usamos</h2>
+      <p>Para responder ao seu contato e avaliar o projeto informado.</p>
+
+      <h2>4. Base legal</h2>
+      <!-- TODO(Pedro): validar a base legal com advogado (blueprint 4.9, item 4). -->
+      <p>
+        Procedimentos preliminares relacionados a contrato, a pedido do titular dos dados (Lei Geral de Proteção de Dados
+        Pessoais, LGPD, art. 7º, inciso V).
+      </p>
+
+      <h2>5. Com quem compartilhamos</h2>
+      <p>
+        Com os provedores que usamos para operar o atendimento: hospedagem do site, verificação contra envios automáticos (spam),
+        envio de e-mail e gestão de tarefas. Não vendemos nem cedemos seus dados para publicidade.
+      </p>
+
+      <h2>6. Retenção, segurança e seus direitos</h2>
+      <p>
+        Guardamos os dados pelo tempo necessário para responder ao contato, conduzir a conversa sobre o projeto e cumprir
+        obrigações legais. Adotamos medidas técnicas e administrativas para protegê-los.
+      </p>
+      <p>
+        Você pode pedir confirmação do tratamento, acesso, correção, eliminação e informações sobre compartilhamento, entre outros
+        direitos previstos na LGPD, pelo e-mail <a href={emailUrl}>{CONTATO.email}</a>.
+      </p>
+
+      <h2>7. Cookies e medição de audiência</h2>
+      <p>
+        O site não usa cookies de publicidade. A medição de audiência é feita sem cookies, com dados agregados de visitas.
+      </p>
+
+      <h2>8. Atualizações</h2>
+      <p>Este aviso pode ser atualizado. A data da última versão aparece no topo da página.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .texto-legal h2 {
+    margin-top: 2.5rem;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .texto-legal h2:first-child {
+    margin-top: 0;
+  }
+</style>

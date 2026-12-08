@@ -1,0 +1,375 @@
+---
+import Icone from './Icone.astro';
+import { MENU, CTA, SITE, whatsappUrl, ctaHref } from '../data/site';
+
+interface Props {
+  semMenu?: boolean;
+}
+const { semMenu = false } = Astro.props;
+const atual = Astro.url.pathname;
+const ativo = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
+---
+
+<header class="header">
+  <div class="conteiner header__barra">
+    <a href="/" class="header__logo" aria-label={`${SITE.logoAlt}: página inicial`}>
+      <picture>
+        <source srcset="/img/logo-argondizzo-header@2x.webp" type="image/webp" />
+        <img
+          src="/img/logo-argondizzo-header@2x.png"
+          alt={SITE.logoAlt}
+          width="127"
+          height="80"
+          fetchpriority="high"
+        />
+      </picture>
+    </a>
+
+    {
+      semMenu ? (
+        <a
+          class="header__whats"
+          href={whatsappUrl()}
+          target="_blank"
+          rel="noopener"
+          data-evento="whatsapp_click"
+          data-origem="header"
+        >
+          <Icone nome="whatsapp" />
+          <span>Fale pelo WhatsApp</span>
+        </a>
+      ) : (
+        <>
+          <button
+            class="header__abrir"
+            type="button"
+            aria-expanded="false"
+            aria-controls="menu-principal"
+            hidden
+          >
+            <Icone nome="menu" class="icone-abrir" />
+            <Icone nome="fechar" class="icone-fechar" />
+            <span class="sr-only">Menu</span>
+          </button>
+          <nav id="menu-principal" class="nav" aria-label="Principal">
+            <ul class="nav__lista">
+              {MENU.map((item) =>
+                item.filhos ? (
+                  <li class="nav__item nav__item--sub">
+                    <div class="nav__linha">
+                      <a href={item.href} class="nav__link" aria-current={ativo(item.href) ? 'page' : undefined}>
+                        {item.rotulo}
+                      </a>
+                      <button
+                        class="nav__sub-botao"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="submenu-servicos"
+                        hidden
+                      >
+                        <Icone nome="seta-baixo" tamanho={18} />
+                        <span class="sr-only">Abrir submenu de {item.rotulo}</span>
+                      </button>
+                    </div>
+                    <ul id="submenu-servicos" class="nav__sub">
+                      {item.filhos.map((f) => (
+                        <li>
+                          <a href={f.href} aria-current={atual === f.href ? 'page' : undefined}>
+                            {f.rotulo}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li class="nav__item">
+                    <a href={item.href} class="nav__link" aria-current={ativo(item.href) ? 'page' : undefined}>
+                      {item.rotulo}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+            <a
+              href={ctaHref(Astro.url.pathname)}
+              class="botao botao--primario nav__cta"
+              data-evento="cta_diagnostico_click"
+              data-origem="header"
+            >
+              {CTA.principal}
+            </a>
+          </nav>
+        </>
+      )
+    }
+  </div>
+</header>
+
+<script>
+  // Menu do celular e submenu de Serviços. Sem JavaScript, o menu fica aberto e o submenu aparece listado.
+  const header = document.querySelector<HTMLElement>('.header');
+  const abrir = header?.querySelector<HTMLButtonElement>('.header__abrir');
+  const subBotao = header?.querySelector<HTMLButtonElement>('.nav__sub-botao');
+  const subItem = subBotao?.closest<HTMLElement>('.nav__item--sub');
+
+  if (header && abrir) {
+    header.classList.add('header--js');
+    abrir.hidden = false;
+    const definir = (aberto: boolean) => {
+      abrir.setAttribute('aria-expanded', String(aberto));
+      header.classList.toggle('header--aberto', aberto);
+    };
+    abrir.addEventListener('click', () => definir(abrir.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (header.classList.contains('header--aberto')) {
+        definir(false);
+        abrir.focus();
+      }
+    });
+    header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => definir(false)));
+  }
+
+  if (subBotao && subItem) {
+    subBotao.hidden = false;
+    const definirSub = (aberto: boolean) => {
+      subBotao.setAttribute('aria-expanded', String(aberto));
+      subItem.classList.toggle('nav__item--aberto', aberto);
+    };
+    subBotao.addEventListener('click', () => definirSub(subBotao.getAttribute('aria-expanded') !== 'true'));
+    subItem.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && subItem.classList.contains('nav__item--aberto')) {
+        e.stopPropagation();
+        definirSub(false);
+        subBotao.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!subItem.contains(e.target as Node)) definirSub(false);
+    });
+    subItem.addEventListener('focusout', (e) => {
+      if (!subItem.contains(e.relatedTarget as Node | null)) definirSub(false);
+    });
+  }
+</script>
+
+<style>
+  .header {
+    position: relative;
+    z-index: 50;
+    background: var(--branco);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .header__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 72px;
+  }
+
+  .header__logo {
+    display: block;
+    flex-shrink: 0;
+    padding-block: 8px;
+  }
+
+  .header__logo img {
+    width: auto;
+    height: 56px;
+  }
+
+  .header__whats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--toque);
+    font-weight: 700;
+  }
+
+  .header__abrir {
+    display: inline-grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio);
+    background: transparent;
+    color: var(--grafite);
+    cursor: pointer;
+  }
+
+  .header__abrir :global(.icone-fechar),
+  .header--aberto .header__abrir :global(.icone-abrir) {
+    display: none;
+  }
+
+  .header--aberto .header__abrir :global(.icone-fechar) {
+    display: block;
+  }
+
+  /* ---------- celular ---------- */
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    padding-bottom: 1.5rem;
+  }
+
+  .header__barra:has(.nav) {
+    flex-wrap: wrap;
+  }
+
+  .header--js .nav {
+    display: none;
+  }
+
+  .header--js.header--aberto .nav {
+    display: flex;
+  }
+
+  .nav__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav__link,
+  .nav__sub a {
+    display: flex;
+    align-items: center;
+    min-height: var(--toque);
+    color: var(--grafite);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .nav__link[aria-current='page'],
+  .nav__sub a[aria-current='page'] {
+    color: var(--dourado-texto);
+  }
+
+  .nav__linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav__sub-botao {
+    display: none;
+  }
+
+  .nav__sub {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0 0 0 1rem;
+    border-left: 2px solid var(--dourado);
+  }
+
+  .nav__sub a {
+    font-weight: 400;
+  }
+
+  .nav__cta {
+    width: 100%;
+  }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 1024px) {
+    .header__barra {
+      flex-wrap: nowrap;
+      min-height: var(--header-altura);
+    }
+
+    .header__logo img {
+      height: 80px;
+    }
+
+    .header__abrir {
+      display: none;
+    }
+
+    .nav,
+    .header--js .nav {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 2rem;
+      width: auto;
+      padding: 0;
+    }
+
+    .nav__lista {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav__link {
+      font-weight: 400;
+    }
+
+    .nav__link:hover {
+      color: var(--dourado-texto);
+    }
+
+    .nav__item--sub {
+      position: relative;
+    }
+
+    .nav__sub-botao:not([hidden]) {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: var(--toque);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--grafite);
+      cursor: pointer;
+    }
+
+    .nav__sub-botao :global(.icone) {
+      transition: transform 0.15s ease;
+    }
+
+    .nav__item--aberto .nav__sub-botao :global(.icone) {
+      transform: rotate(180deg);
+    }
+
+    .nav__sub {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: -1rem;
+      min-width: max-content;
+      margin: 0;
+      padding: 0.5rem 0;
+      border: 1px solid var(--linha);
+      border-top: 2px solid var(--dourado);
+      background: var(--branco);
+      box-shadow: var(--sombra);
+    }
+
+    .nav__item--sub:hover .nav__sub,
+    .nav__item--aberto .nav__sub {
+      display: block;
+    }
+
+    .nav__sub a {
+      padding: 0 1.25rem;
+      white-space: nowrap;
+    }
+
+    .nav__sub a:hover {
+      background: var(--fundo);
+    }
+
+    .nav__cta {
+      width: auto;
+    }
+  }
+</style>

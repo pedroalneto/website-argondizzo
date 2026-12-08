@@ -1,0 +1,85 @@
+---
+import Icone from './Icone.astro';
+import { CTA, whatsappUrl, ctaHref } from '../data/site';
+---
+
+<aside class="barra-cta" data-barra-cta aria-label="Contato rápido">
+  <a
+    href={ctaHref(Astro.url.pathname)}
+    class="botao botao--dourado barra-cta__principal"
+    data-evento="cta_diagnostico_click"
+    data-origem="barra_celular">{CTA.principal}</a
+  >
+  <a
+    href={whatsappUrl()}
+    class="barra-cta__whats"
+    target="_blank"
+    rel="noopener"
+    data-evento="whatsapp_click"
+    data-origem="barra_celular"
+  >
+    <Icone nome="whatsapp" rotulo="Fale pelo WhatsApp" />
+  </a>
+</aside>
+
+<script>
+  // Esconde a barra quando um formulário (marcado com data-esconde-barra-cta) está visível.
+  const barra = document.querySelector<HTMLElement>('[data-barra-cta]');
+  const alvos = document.querySelectorAll('[data-esconde-barra-cta]');
+  if (barra && alvos.length && 'IntersectionObserver' in window) {
+    const visiveis = new Set<Element>();
+    const obs = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
+      barra.classList.toggle('barra-cta--oculta', visiveis.size > 0);
+    });
+    alvos.forEach((a) => obs.observe(a));
+  }
+</script>
+
+<style>
+  .barra-cta {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: var(--grafite);
+    border-top: 1px solid var(--linha-escura);
+    transition: transform 0.2s ease;
+  }
+
+  .barra-cta--oculta {
+    transform: translateY(110%);
+  }
+
+  .barra-cta__principal {
+    flex: 1;
+  }
+
+  .barra-cta__whats {
+    display: inline-grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    flex-shrink: 0;
+    border: 2px solid var(--dourado);
+    border-radius: var(--raio);
+    color: var(--dourado);
+  }
+
+  :global(body.tem-barra-cta) {
+    padding-bottom: var(--cta-bar-altura);
+  }
+
+  @media (min-width: 1024px) {
+    .barra-cta {
+      display: none;
+    }
+
+    :global(body.tem-barra-cta) {
+      padding-bottom: 0;
+    }
+  }
+</style>

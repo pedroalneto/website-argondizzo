@@ -1,0 +1,32 @@
+---
+import Icone from './Icone.astro';
+import { CTA, whatsappUrl } from '../data/site';
+
+interface Props {
+  titulo?: string;
+  texto?: string;
+  botao?: string;
+  origem: string;
+}
+const {
+  titulo = 'Vamos conversar sobre o seu investimento?',
+  texto = 'Conte o que sua empresa quer desenvolver ou melhorar. A partir dessa primeira descrição, podemos entender o estágio do projeto e indicar o que vale aprofundar na conversa.',
+  botao = CTA.principal,
+  origem,
+} = Astro.props;
+---
+
+<section class="secao secao--grafite cta-final" aria-labelledby={`cta-${origem}`}>
+  <div class="conteiner">
+    <h2 id={`cta-${origem}`} class="titulo-secao">{titulo}</h2>
+    <p class="leitura">{texto}</p>
+    <div class="botoes">
+      <a class="botao botao--primario" href={CTA.principalHref} data-evento="cta_diagnostico_click" data-origem={origem}
+        >{botao}</a
+      >
+      <a class="link-seta" href={whatsappUrl()} target="_blank" rel="noopener" data-evento="whatsapp_click" data-origem={origem}>
+        <Icone nome="whatsapp" tamanho={20} /> Fale pelo WhatsApp
+      </a>
+    </div>
+  </div>
+</section>

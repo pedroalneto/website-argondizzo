@@ -1,0 +1,46 @@
+---
+interface Props {
+  itens: string[];
+}
+const { itens } = Astro.props;
+---
+
+<div class="faixa-confianca">
+  <ul class="conteiner faixa-confianca__lista" aria-label="Instrumentos e credencial">
+    {itens.map((item) => <li>{item}</li>)}
+  </ul>
+</div>
+
+<style>
+  .faixa-confianca {
+    background: var(--grafite);
+    border-top: 1px solid var(--linha-escura);
+    color: var(--texto-sobre-grafite);
+  }
+
+  .faixa-confianca__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0 auto;
+    padding-block: 1.25rem;
+    list-style: none;
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .faixa-confianca__lista li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .faixa-confianca__lista li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--dourado);
+    transform: rotate(45deg);
+  }
+</style>

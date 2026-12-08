@@ -1,0 +1,31 @@
+---
+interface Props {
+  segmentos: string[];
+  rotulo?: string;
+}
+const { segmentos, rotulo = 'Segmentos atendidos' } = Astro.props;
+---
+
+<ul class="chips" aria-label={rotulo}>
+  {segmentos.map((s) => <li class="chip">{s}</li>)}
+</ul>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--grafite);
+    border-radius: 999px;
+    color: var(--grafite);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  sobretitulo?: string;
+  titulo: string;
+  id?: string;
+  /** Nível do título (padrão h2). */
+  nivel?: 'h2' | 'h3';
+}
+const { sobretitulo, titulo, id, nivel: Tag = 'h2' } = Astro.props;
+---
+
+<div class="cabecalho-secao">
+  {sobretitulo && <span class="sobretitulo">{sobretitulo}</span>}
+  <Tag class="titulo-secao" id={id}>{titulo}</Tag>
+  {Astro.slots.has('default') && <div class="intro"><slot /></div>}
+</div>
+
+<style>
+  .cabecalho-secao {
+    margin-bottom: 2.5rem;
+  }
+
+  .cabecalho-secao :global(.intro) {
+    margin-bottom: 0;
+  }
+
+  .cabecalho-secao :global(.intro p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,701 @@
+---
+// Formulário de diagnóstico em 3 passos (blueprint, seção 5).
+// Sem JavaScript, os três passos aparecem juntos e o envio é um POST comum para /api/lead.
+import { TURNSTILE_SITE_KEY } from 'astro:env/client';
+import Icone from './Icone.astro';
+import { OPCOES, DESCRICAO_MIN } from '../lib/lead';
+import { whatsappUrl } from '../data/site';
+
+interface Props {
+  /** Prefixo dos ids, para permitir mais de um formulário no site. */
+  id?: string;
+  origem: string;
+}
+const { id = 'diag', origem } = Astro.props;
+const i = (campo: string) => `${id}-${campo}`;
+---
+
+<form
+  class="form"
+  id={id}
+  action="/api/lead/"
+  method="post"
+  novalidate
+  data-diagnostico
+  data-origem={origem}
+  data-turnstile={TURNSTILE_SITE_KEY ?? ''}
+  data-esconde-barra-cta
+>
+  <div class="form__topo" hidden data-so-js>
+    <p class="form__progresso" aria-live="polite">Passo <span data-passo-atual>1</span> de 3</p>
+    <div class="form__barra" aria-hidden="true"><span data-barra></span></div>
+  </div>
+
+  <div class="form__alerta" role="alert" hidden data-alerta>
+    <Icone nome="alerta" />
+    <div>
+      <p data-alerta-texto>Sua mensagem ainda não foi enviada. Tente novamente ou fale com a Argondizzo pelo WhatsApp.</p>
+      <a class="botao botao--primario" href={whatsappUrl()} target="_blank" rel="noopener" data-alerta-whats data-evento="whatsapp_click" data-origem="form_erro">
+        <Icone nome="whatsapp" tamanho={20} /> Falar pelo WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- Passo 1 -->
+  <fieldset class="form__passo" data-passo="0">
+    <legend class="form__legenda" tabindex="-1">Seu projeto</legend>
+
+    <fieldset class="campo campo--opcoes" id={i('tipo')} aria-describedby={`${i('tipo')}-erro`}>
+      <legend class="campo__rotulo">O que sua empresa quer fazer? <span class="obrigatorio">(obrigatório)</span></legend>
+      <div class="opcoes">
+        {
+          OPCOES.tipo.map((op, n) => (
+            <label class="opcao">
+              <input type="radio" name="tipo" value={op} required={n === 0} />
+              <span>{op}</span>
+            </label>
+          ))
+        }
+      </div>
+      <p class="campo__erro" id={`${i('tipo')}-erro`} hidden></p>
+    </fieldset>
+
+    <div class="campo">
+      <label class="campo__rotulo" for={i('descricao')}>
+        Descreva o objetivo e o que precisa mudar <span class="obrigatorio">(obrigatório)</span>
+      </label>
+      <p class="campo__ajuda" id={`${i('descricao')}-ajuda`}>Conte o objetivo, o estágio atual e o que precisa mudar.</p>
+      <textarea
+        id={i('descricao')}
+        name="descricao"
+        rows="5"
+        required
+        minlength={DESCRICAO_MIN}
+        maxlength="4000"
+        aria-describedby={`${i('descricao')}-ajuda ${i('descricao')}-contador ${i('descricao')}-erro`}></textarea>
+      <p class="campo__contador" id={`${i('descricao')}-contador`} data-contador>Mínimo de {DESCRICAO_MIN} caracteres.</p>
+      <p class="campo__erro" id={`${i('descricao')}-erro`} hidden></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for={i('estagio')}>Em que estágio está?</label>
+      <select id={i('estagio')} name="estagio" aria-describedby={`${i('estagio')}-erro`}>
+        <option value="">Selecione</option>
+        {OPCOES.estagio.map((op) => <option>{op}</option>)}
+      </select>
+      <p class="campo__erro" id={`${i('estagio')}-erro`} hidden></p>
+    </div>
+
+    <div class="form__acoes" hidden data-so-js>
+      <button type="button" class="botao botao--primario" data-continuar>Continuar</button>
+    </div>
+  </fieldset>
+
+  <!-- Passo 2 -->
+  <fieldset class="form__passo" data-passo="1">
+    <legend class="form__legenda" tabindex="-1">Investimento e prazo</legend>
+
+    <div class="campo">
+      <label class="campo__rotulo" for={i('investimento')}>Investimento estimado</label>
+      <select id={i('investimento')} name="investimento" aria-describedby={`${i('investimento')}-erro`}>
+        <option value="">Selecione</option>
+        {OPCOES.investimento.map((op) => <option>{op}</option>)}
+      </select>
+      <p class="campo__erro" id={`${i('investimento')}-erro`} hidden></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for={i('prazo')}>Quando a empresa precisa decidir?</label>
+      <select id={i('prazo')} name="prazo" aria-describedby={`${i('prazo')}-erro`}>
+        <option value="">Selecione</option>
+        {OPCOES.prazo.map((op) => <option>{op}</option>)}
+      </select>
+      <p class="campo__erro" id={`${i('prazo')}-erro`} hidden></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for={i('faturamento')}>Faturamento anual da empresa</label>
+      <select id={i('faturamento')} name="faturamento" aria-describedby={`${i('faturamento')}-erro`}>
+        <option value="">Selecione</option>
+        {OPCOES.faturamento.map((op) => <option>{op}</option>)}
+      </select>
+      <p class="campo__erro" id={`${i('faturamento')}-erro`} hidden></p>
+    </div>
+
+    <div class="form__acoes" hidden data-so-js>
+      <button type="button" class="botao botao--contorno" data-voltar>Voltar</button>
+      <button type="button" class="botao botao--primario" data-continuar>Continuar</button>
+    </div>
+  </fieldset>
+
+  <!-- Passo 3 -->
+  <fieldset class="form__passo" data-passo="2">
+    <legend class="form__legenda" tabindex="-1">Contato</legend>
+
+    <div class="form__grade">
+      <div class="campo">
+        <label class="campo__rotulo" for={i('nome')}>Nome <span class="obrigatorio">(obrigatório)</span></label>
+        <p class="campo__ajuda" id={`${i('nome')}-ajuda`}>Como podemos chamar você?</p>
+        <input id={i('nome')} name="nome" type="text" autocomplete="name" required maxlength="160" aria-describedby={`${i('nome')}-ajuda ${i('nome')}-erro`} />
+        <p class="campo__erro" id={`${i('nome')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('empresa')}>Empresa <span class="obrigatorio">(obrigatório)</span></label>
+        <p class="campo__ajuda" id={`${i('empresa')}-ajuda`}>Nome da empresa ou organização</p>
+        <input id={i('empresa')} name="empresa" type="text" autocomplete="organization" required maxlength="160" aria-describedby={`${i('empresa')}-ajuda ${i('empresa')}-erro`} />
+        <p class="campo__erro" id={`${i('empresa')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('cargo')}>Cargo</label>
+        <p class="campo__ajuda" id={`${i('cargo')}-ajuda`}>Ex.: diretor, sócio, gerente industrial</p>
+        <input id={i('cargo')} name="cargo" type="text" autocomplete="organization-title" maxlength="160" aria-describedby={`${i('cargo')}-ajuda ${i('cargo')}-erro`} />
+        <p class="campo__erro" id={`${i('cargo')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('email')}>E-mail <span class="obrigatorio">(obrigatório)</span></label>
+        <p class="campo__ajuda" id={`${i('email')}-ajuda`}>E-mail para retorno</p>
+        <input id={i('email')} name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-describedby={`${i('email')}-ajuda ${i('email')}-erro`} />
+        <p class="campo__erro" id={`${i('email')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('whatsapp')}>WhatsApp ou telefone</label>
+        <p class="campo__ajuda" id={`${i('whatsapp')}-ajuda`}>Inclua o DDD</p>
+        <input id={i('whatsapp')} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby={`${i('whatsapp')}-ajuda ${i('whatsapp')}-erro`} />
+        <p class="campo__erro" id={`${i('whatsapp')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('cidade')}>Cidade/UF</label>
+        <input id={i('cidade')} name="cidade" type="text" autocomplete="address-level2" maxlength="160" aria-describedby={`${i('cidade')}-erro`} />
+        <p class="campo__erro" id={`${i('cidade')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for={i('origem')}>Como conheceu a Argondizzo?</label>
+        <select id={i('origem')} name="origem" aria-describedby={`${i('origem')}-erro`} data-origem-select>
+          <option value="">Selecione</option>
+          {OPCOES.origem.map((op) => <option>{op}</option>)}
+        </select>
+        <p class="campo__erro" id={`${i('origem')}-erro`} hidden></p>
+      </div>
+
+      <div class="campo" data-indicacao>
+        <label class="campo__rotulo" for={i('indicacao')}>Quem indicou?</label>
+        <input id={i('indicacao')} name="indicacao" type="text" maxlength="200" aria-describedby={`${i('indicacao')}-erro`} />
+        <p class="campo__erro" id={`${i('indicacao')}-erro`} hidden></p>
+      </div>
+    </div>
+
+    <!-- Honeypot: oculto para pessoas, robôs costumam preencher -->
+    <div class="form__mel" aria-hidden="true">
+      <label for={i('site_empresa')}>Não preencha este campo</label>
+      <input id={i('site_empresa')} name="site_empresa" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="form__turnstile" data-turnstile-alvo></div>
+
+    <p class="form__aviso">
+      Usaremos seus dados para responder ao contato sobre o projeto. Envie uma descrição inicial e deixe os documentos
+      confidenciais para uma conversa posterior. <a href="/privacidade/">Aviso de privacidade</a>.
+    </p>
+
+    <div class="form__acoes">
+      <button type="button" class="botao botao--contorno" hidden data-so-js data-voltar>Voltar</button>
+      <button type="submit" class="botao botao--primario" data-enviar>Enviar meu projeto</button>
+    </div>
+  </fieldset>
+</form>
+
+<script>
+  import { track } from '@vercel/analytics';
+  import { CAMPOS, PASSOS, DESCRICAO_MIN, normalizar, validar, mensagemWhatsapp, type Campo, type Erros, type Lead } from '../lib/lead';
+  import { whatsappUrl } from '../data/site';
+
+  const CHAVE_SESSAO = 'argondizzo-lead';
+  const MSG_ENVIO = 'Sua mensagem ainda não foi enviada. Tente novamente ou fale com a Argondizzo pelo WhatsApp.';
+  const MSG_ANTISPAM = 'Não conseguimos confirmar o envio. Tente novamente em alguns segundos ou fale com a Argondizzo pelo WhatsApp.';
+
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+        reset: (id?: string) => void;
+        getResponse: (id?: string) => string | undefined;
+      };
+    }
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-diagnostico]').forEach(iniciar);
+
+  function iniciar(form: HTMLFormElement) {
+    const passos = [...form.querySelectorAll<HTMLFieldSetElement>('[data-passo]')];
+    const atualEl = form.querySelector('[data-passo-atual]')!;
+    const barra = form.querySelector<HTMLElement>('[data-barra]')!;
+    const alerta = form.querySelector<HTMLElement>('[data-alerta]')!;
+    const alertaTexto = form.querySelector<HTMLElement>('[data-alerta-texto]')!;
+    const alertaWhats = form.querySelector<HTMLAnchorElement>('[data-alerta-whats]')!;
+    const enviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+    const origemSelect = form.querySelector<HTMLSelectElement>('[data-origem-select]')!;
+    const indicacao = form.querySelector<HTMLElement>('[data-indicacao]')!;
+    const contador = form.querySelector<HTMLElement>('[data-contador]')!;
+    const descricao = form.elements.namedItem('descricao') as HTMLTextAreaElement;
+    const siteKey = form.dataset.turnstile ?? '';
+    const origem = form.dataset.origem ?? 'form';
+    let atual = 0;
+    let widgetId: string | undefined;
+    const etapasVistas = new Set<number>();
+
+    form.classList.add('form--js');
+    form.querySelectorAll<HTMLElement>('[data-so-js]').forEach((el) => (el.hidden = false));
+
+    const dados = (): Lead => normalizar(Object.fromEntries(new FormData(form).entries()));
+    const campoEl = (c: Campo) => form.querySelector<HTMLElement>(`[name="${c}"]`)?.closest('.campo') as HTMLElement | null;
+
+    function mostrarErros(erros: Erros, campos: readonly Campo[]) {
+      for (const c of campos) {
+        const caixa = campoEl(c);
+        if (!caixa) continue;
+        const msg = caixa.querySelector<HTMLElement>('.campo__erro');
+        const entradas = caixa.querySelectorAll<HTMLInputElement>('input, select, textarea');
+        const erro = erros[c];
+        caixa.classList.toggle('campo--invalido', !!erro);
+        entradas.forEach((e) => (erro ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid')));
+        if (msg) {
+          msg.textContent = erro ?? '';
+          msg.hidden = !erro;
+        }
+      }
+    }
+
+    function focarPrimeiroInvalido(erros: Erros, campos: readonly Campo[]) {
+      const primeiro = campos.find((c) => erros[c]);
+      if (!primeiro) return;
+      const el = form.querySelector<HTMLElement>(`[name="${primeiro}"]`);
+      el?.focus();
+    }
+
+    function irPara(n: number, focar = true, contar = true) {
+      atual = n;
+      passos.forEach((p, k) => (p.hidden = k !== n));
+      atualEl.textContent = String(n + 1);
+      barra.style.width = `${((n + 1) / passos.length) * 100}%`;
+      if (focar) passos[n].querySelector<HTMLElement>('.form__legenda')?.focus();
+      if (contar && !etapasVistas.has(n)) {
+        etapasVistas.add(n);
+        track(`form_step_${n + 1}`, { origem });
+      }
+      if (n === 2) carregarTurnstile();
+    }
+
+    function validarPasso(n: number): boolean {
+      const campos = PASSOS[n];
+      const erros = validar(dados(), campos);
+      mostrarErros(erros, campos);
+      focarPrimeiroInvalido(erros, campos);
+      return Object.keys(erros).length === 0;
+    }
+
+    form.querySelectorAll('[data-continuar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (validarPasso(atual)) irPara(atual + 1);
+      }),
+    );
+    form.querySelectorAll('[data-voltar]').forEach((b) => b.addEventListener('click', () => irPara(atual - 1)));
+
+    // limpa o erro de um campo assim que ele fica válido
+    form.addEventListener('input', (e) => {
+      const nome = (e.target as HTMLInputElement).name as Campo;
+      if (!(CAMPOS as readonly string[]).includes(nome)) return;
+      if (campoEl(nome)?.classList.contains('campo--invalido')) mostrarErros(validar(dados(), [nome]), [nome]);
+    });
+
+    // contador da descrição
+    const atualizarContador = () => {
+      const n = descricao.value.trim().length;
+      contador.textContent = n >= DESCRICAO_MIN ? `${n} caracteres.` : `${n} de ${DESCRICAO_MIN} caracteres mínimos.`;
+    };
+    descricao.addEventListener('input', atualizarContador);
+
+    // "Quem indicou?" só aparece para indicação
+    const atualizarIndicacao = () => (indicacao.hidden = origemSelect.value !== 'Indicação');
+    origemSelect.addEventListener('change', atualizarIndicacao);
+    atualizarIndicacao();
+
+    function carregarTurnstile() {
+      if (!siteKey || widgetId !== undefined) return;
+      const alvo = form.querySelector<HTMLElement>('[data-turnstile-alvo]')!;
+      const renderizar = () => {
+        if (window.turnstile && widgetId === undefined) {
+          widgetId = window.turnstile.render(alvo, { sitekey: siteKey, language: 'pt-br', appearance: 'interaction-only' });
+        }
+      };
+      if (window.turnstile) return renderizar();
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.onload = renderizar;
+      document.head.appendChild(s);
+    }
+
+    async function tokenTurnstile(): Promise<string> {
+      if (!siteKey) return '';
+      carregarTurnstile();
+      for (let t = 0; t < 50; t++) {
+        const tk = window.turnstile?.getResponse(widgetId);
+        if (tk) return tk;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      return '';
+    }
+
+    function mostrarAlerta(texto: string, lead: Lead) {
+      alertaTexto.textContent = texto;
+      alertaWhats.href = whatsappUrl(mensagemWhatsapp(lead));
+      alerta.hidden = false;
+      alerta.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alerta.hidden = true;
+      const lead = dados();
+      const erros = validar(lead);
+      mostrarErros(erros, CAMPOS);
+      const passoComErro = PASSOS.findIndex((campos) => campos.some((c) => erros[c]));
+      if (passoComErro >= 0) {
+        if (passoComErro !== atual) irPara(passoComErro, false);
+        focarPrimeiroInvalido(erros, PASSOS[passoComErro]);
+        return;
+      }
+
+      enviar.disabled = true;
+      enviar.setAttribute('aria-busy', 'true');
+      enviar.textContent = 'Enviando…';
+      try {
+        const corpo = { ...lead, site_empresa: (form.elements.namedItem('site_empresa') as HTMLInputElement).value, 'cf-turnstile-response': await tokenTurnstile() };
+        const r = await fetch("/api/lead/", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(corpo),
+        });
+        const resposta = (await r.json().catch(() => ({}))) as { ok?: boolean; erro?: string; erros?: Erros };
+        if (r.ok && resposta.ok) {
+          track('form_submit_success', { origem, tipo: lead.tipo, investimento: lead.investimento || 'nao_informado' });
+          try {
+            sessionStorage.setItem(
+              CHAVE_SESSAO,
+              JSON.stringify({ nome: lead.nome, empresa: lead.empresa, tipo: lead.tipo, estagio: lead.estagio, prazo: lead.prazo }),
+            );
+          } catch {
+            /* navegação privada: a página de obrigado usa a mensagem padrão */
+          }
+          window.location.href = '/obrigado/';
+          return;
+        }
+        track('form_submit_error', { origem, erro: resposta.erro ?? String(r.status) });
+        if (resposta.erro === 'validacao' && resposta.erros) {
+          mostrarErros(resposta.erros, CAMPOS);
+          const p = PASSOS.findIndex((campos) => campos.some((c) => resposta.erros![c]));
+          if (p >= 0) {
+            irPara(p, false);
+            focarPrimeiroInvalido(resposta.erros, PASSOS[p]);
+          }
+        } else {
+          mostrarAlerta(resposta.erro === 'antispam' ? MSG_ANTISPAM : MSG_ENVIO, lead);
+        }
+      } catch {
+        track('form_submit_error', { origem, erro: 'rede' });
+        mostrarAlerta(MSG_ENVIO, lead);
+      } finally {
+        if (widgetId !== undefined) window.turnstile?.reset(widgetId);
+        enviar.disabled = false;
+        enviar.removeAttribute('aria-busy');
+        enviar.textContent = 'Enviar meu projeto';
+      }
+    });
+
+    // erro devolvido pelo envio sem JavaScript (/diagnostico/?erro=...)
+    const erroUrl = new URLSearchParams(location.search).get('erro');
+    if (erroUrl) mostrarAlerta(erroUrl === 'antispam' ? MSG_ANTISPAM : MSG_ENVIO, dados());
+
+    irPara(0, false, false);
+    // form_step_1 conta quando a pessoa começa a preencher
+    form.addEventListener(
+      'focusin',
+      () => {
+        if (!etapasVistas.has(0)) {
+          etapasVistas.add(0);
+          track('form_step_1', { origem });
+        }
+      },
+      { once: true },
+    );
+  }
+</script>
+
+<style>
+  .form {
+    padding: 1.5rem;
+    background: var(--branco);
+    color: var(--texto);
+    border-top: 3px solid var(--dourado);
+    border-radius: 0 0 var(--raio) var(--raio);
+    box-shadow: var(--sombra);
+  }
+
+  @media (min-width: 768px) {
+    .form {
+      padding: 2.5rem;
+    }
+  }
+
+  .form :global(a:not(.botao)) {
+    color: var(--dourado-texto);
+  }
+
+  .form__progresso {
+    margin: 0 0 0.5rem;
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    color: var(--grafite);
+  }
+
+  .form__barra {
+    height: 4px;
+    margin-bottom: 1.75rem;
+    background: var(--fundo);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .form__barra span {
+    display: block;
+    width: 33.33%;
+    height: 100%;
+    background: var(--dourado);
+    transition: width 0.25s ease;
+  }
+
+  .form__passo {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .form:not(.form--js) .form__passo + .form__passo {
+    margin-top: 2.5rem;
+  }
+
+  .form__legenda {
+    margin-bottom: 1.25rem;
+    padding: 0;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    font-weight: 700;
+    color: var(--grafite);
+  }
+
+  .form__legenda:focus {
+    outline: none;
+  }
+
+  .form__legenda:focus-visible {
+    outline: 2px solid var(--dourado);
+    outline-offset: 2px;
+  }
+
+  .campo {
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .campo__rotulo {
+    display: block;
+    margin-bottom: 0.375rem;
+    padding: 0;
+    font-weight: 700;
+    color: var(--grafite);
+  }
+
+  .obrigatorio {
+    font-weight: 400;
+    font-size: var(--fs-pequeno);
+    color: var(--texto);
+  }
+
+  .campo__ajuda,
+  .campo__contador {
+    margin: 0 0 0.5rem;
+    font-size: var(--fs-pequeno);
+  }
+
+  .campo__contador {
+    margin: 0.375rem 0 0;
+  }
+
+  .campo__erro {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0.5rem 0 0;
+    font-size: var(--fs-pequeno);
+    font-weight: 700;
+    color: var(--erro);
+  }
+
+  .campo input:not([type='radio']),
+  .campo select,
+  .campo textarea {
+    display: block;
+    width: 100%;
+    min-height: var(--toque);
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--texto);
+    border-radius: var(--raio);
+    background: var(--branco);
+    color: var(--grafite);
+    font: inherit;
+  }
+
+  .campo textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  .campo--invalido input:not([type='radio']),
+  .campo--invalido select,
+  .campo--invalido textarea {
+    border: 2px solid var(--erro);
+  }
+
+  .opcoes {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 560px) {
+    .opcoes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .opcao {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--branco);
+    color: var(--grafite);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .opcao input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--grafite);
+  }
+
+  .opcao:has(input:checked) {
+    border-color: var(--grafite);
+    box-shadow: inset 0 0 0 1px var(--grafite);
+    background: var(--fundo);
+    font-weight: 700;
+  }
+
+  .opcao:has(input:focus-visible) {
+    outline: 2px solid var(--dourado);
+    outline-offset: 2px;
+  }
+
+  .campo--invalido .opcao {
+    border-color: var(--erro);
+  }
+
+  @media (min-width: 768px) {
+    .form__grade {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 1.25rem;
+    }
+  }
+
+  .form__mel {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__turnstile:empty {
+    display: none;
+  }
+
+  .form__turnstile {
+    margin-bottom: 1rem;
+  }
+
+  .form__aviso {
+    font-size: var(--fs-pequeno);
+  }
+
+  .form__acoes {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 560px) {
+    .form__acoes {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+
+  .form__acoes[hidden],
+  .form__acoes [hidden] {
+    display: none;
+  }
+
+  .form__alerta {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--erro);
+    border-radius: var(--raio);
+    color: var(--grafite);
+  }
+
+  .form__alerta[hidden] {
+    display: none;
+  }
+
+  .form__alerta > :global(.icone) {
+    color: var(--erro);
+  }
+
+  .form__alerta p {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

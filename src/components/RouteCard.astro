@@ -1,0 +1,46 @@
+---
+import Icone from './Icone.astro';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  href: string;
+  rotuloLink?: string;
+}
+const { titulo, texto, href, rotuloLink = 'Ver a rota' } = Astro.props;
+---
+
+<article class="rota">
+  <h3 class="rota__titulo">{titulo}</h3>
+  <p class="rota__texto">{texto}</p>
+  <a class="link-seta rota__link" href={href}>
+    {rotuloLink}<span class="sr-only">: {titulo}</span>
+    <Icone nome="seta-direita" tamanho={18} />
+  </a>
+</article>
+
+<style>
+  .rota {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.75rem;
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--dourado);
+    border-radius: var(--raio);
+  }
+
+  .rota__titulo {
+    font-size: 1.25rem;
+  }
+
+  .rota__texto {
+    flex: 1;
+  }
+
+  .rota__link {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+</style>

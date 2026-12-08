@@ -1,0 +1,113 @@
+---
+// Confirmação de envio (blueprint 4.5). noindex.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icone from '../components/Icone.astro';
+import { whatsappUrl } from '../data/site';
+import { mensagemWhatsapp } from '../lib/lead';
+
+const aMao = ['Descrição do que já existe.', 'Faixa de investimento.', 'Quem decide.', 'Prazo.'];
+---
+
+<BaseLayout titulo="Recebemos sua mensagem | Argondizzo" noindex semBarraCta>
+  <section class="secao secao--fundo">
+    <div class="conteiner obrigado">
+      <span class="obrigado__icone" aria-hidden="true"><Icone nome="check" tamanho={32} /></span>
+      <h1>Recebemos sua mensagem.</h1>
+      <p class="obrigado__texto">A Argondizzo entrará em contato pelo canal que você informou.</p>
+      <div class="botoes">
+        <a
+          class="botao botao--primario"
+          href={whatsappUrl(mensagemWhatsapp({}))}
+          target="_blank"
+          rel="noopener"
+          data-whats-obrigado
+          data-evento="whatsapp_click"
+          data-origem="obrigado"
+        >
+          <Icone nome="whatsapp" tamanho={20} /> Adiantar pelo WhatsApp
+        </a>
+        <a class="link-seta" href="/">Voltar à página inicial</a>
+      </div>
+
+      <div class="obrigado__lista">
+        <h2>Para a conversa, ajuda ter à mão</h2>
+        <ul role="list">
+          {
+            aMao.map((t) => (
+              <li>
+                <Icone nome="check" tamanho={20} />
+                <span>{t}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { mensagemWhatsapp } from '../lib/lead';
+  import { whatsappUrl } from '../data/site';
+  // Preenche a mensagem do WhatsApp com as respostas do formulário (guardadas só nesta aba).
+  try {
+    const salvo = sessionStorage.getItem('argondizzo-lead');
+    const link = document.querySelector<HTMLAnchorElement>('[data-whats-obrigado]');
+    if (salvo && link) link.href = whatsappUrl(mensagemWhatsapp(JSON.parse(salvo)));
+  } catch {
+    /* mantém a mensagem padrão */
+  }
+</script>
+
+<style>
+  .obrigado {
+    max-width: 48rem;
+  }
+
+  .obrigado__icone {
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    background: var(--grafite);
+    color: var(--dourado);
+  }
+
+  .obrigado__texto {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    margin-bottom: 2rem;
+  }
+
+  .obrigado__lista {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--branco);
+    border-top: 2px solid var(--dourado);
+    box-shadow: var(--sombra);
+  }
+
+  .obrigado__lista h2 {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .obrigado__lista ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .obrigado__lista li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .obrigado__lista li :global(.icone) {
+    margin-top: 0.3em;
+    color: var(--dourado-texto);
+  }
+</style>

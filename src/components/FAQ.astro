@@ -1,0 +1,76 @@
+---
+// Acordeão com <details>: funciona sem JavaScript e é acessível por teclado.
+interface Props {
+  itens: { pergunta: string; respostaHtml: string }[];
+}
+const { itens } = Astro.props;
+---
+
+<div class="faq">
+  {
+    itens.map((item) => (
+      <details class="faq__item">
+        <summary class="faq__pergunta">
+          <h3>{item.pergunta}</h3>
+        </summary>
+        <div class="faq__resposta" set:html={item.respostaHtml} />
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    max-width: 52rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .faq__pergunta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--toque);
+    padding-block: 1.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__pergunta::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__pergunta h3 {
+    margin: 0;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  .faq__pergunta::after {
+    content: '';
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border-right: 2px solid var(--dourado-texto);
+    border-bottom: 2px solid var(--dourado-texto);
+    transform: rotate(45deg) translateY(-3px);
+    transition: transform 0.15s ease;
+  }
+
+  .faq__item[open] .faq__pergunta::after {
+    transform: rotate(-135deg) translateY(-3px);
+  }
+
+  .faq__resposta {
+    padding-bottom: 1.25rem;
+    max-width: var(--leitura);
+  }
+
+  .faq__resposta :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

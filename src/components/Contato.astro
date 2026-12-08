@@ -1,0 +1,74 @@
+---
+import Icone from './Icone.astro';
+import { whatsappUrl, emailUrl } from '../data/site';
+
+interface Props {
+  sobretitulo: string;
+  titulo: string;
+  texto: string;
+}
+const { sobretitulo, titulo, texto } = Astro.props;
+---
+
+<section id="contato" class="secao secao--grafite contato" aria-labelledby="contato-titulo">
+  <div class="conteiner contato__grade">
+    <div class="contato__texto">
+      <span class="sobretitulo">{sobretitulo}</span>
+      <h2 id="contato-titulo" class="titulo-secao">{titulo}</h2>
+      <p>{texto}</p>
+      <ul class="contato__diretos" role="list">
+        <li>
+          <a href={whatsappUrl()} target="_blank" rel="noopener" data-evento="whatsapp_click" data-origem="contato">
+            <Icone nome="whatsapp" />
+            Fale pelo WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href={emailUrl} data-evento="email_click" data-origem="contato">
+            <Icone nome="email" />
+            Envie um e-mail
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="contato__formulario">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contato__grade {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .contato__diretos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contato__diretos a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: var(--toque);
+    font-weight: 700;
+  }
+
+  .contato__formulario:empty {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .contato__grade {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+</style>

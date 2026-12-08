@@ -1,0 +1,212 @@
+---
+import { getEntry, getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import CabecalhoSecao from '../components/CabecalhoSecao.astro';
+import CardGrid from '../components/CardGrid.astro';
+import RouteCard from '../components/RouteCard.astro';
+import NumberedFeature from '../components/NumberedFeature.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import IllustrativeExample from '../components/IllustrativeExample.astro';
+import SegmentChips from '../components/SegmentChips.astro';
+import FitBlock from '../components/FitBlock.astro';
+import AuthorCard from '../components/AuthorCard.astro';
+import FAQ from '../components/FAQ.astro';
+import Contato from '../components/Contato.astro';
+import DiagnosticForm from '../components/DiagnosticForm.astro';
+import Icone from '../components/Icone.astro';
+import { CONTATO } from '../data/site';
+import { faqPage } from '../data/schema';
+import { negrito, textoPuro } from '../data/texto';
+
+const pagina = await getEntry('paginas', 'inicio');
+if (!pagina) throw new Error('Conteúdo da página inicial não encontrado');
+const c = pagina.data;
+
+const perguntas = (await getCollection('faq')).sort((a, b) => a.data.ordem - b.data.ordem);
+const faqItens = await Promise.all(
+  perguntas.map(async (p) => ({
+    pergunta: p.data.pergunta,
+    respostaHtml: p.rendered?.html ?? '',
+    respostaTexto: textoPuro(p.body ?? ''),
+  })),
+);
+
+const iconesProjetos = ['pacote', 'engrenagem', 'frasco'] as const;
+const iconesFomento = ['cofre', 'escudo', 'pessoas'] as const;
+---
+
+<BaseLayout
+  titulo={c.titulo}
+  descricao={c.descricao}
+  jsonLd={[faqPage(faqItens.map((f) => ({ pergunta: f.pergunta, resposta: f.respostaTexto })))]}
+>
+  <!-- 1. Hero -->
+  <Hero {...c.hero} />
+  <TrustStrip itens={c.hero.confianca} />
+
+  <!-- 2. A pergunta dos 12 meses -->
+  <section class="secao secao--branco" aria-labelledby="projetos-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="projetos-titulo" sobretitulo={c.projetos.sobretitulo} titulo={c.projetos.titulo}>
+        <p>{c.projetos.texto}</p>
+      </CabecalhoSecao>
+      <CardGrid tom="fundo" cartoes={c.projetos.cartoes.map((k, i) => ({ ...k, icone: iconesProjetos[i] }))} />
+    </div>
+  </section>
+
+  <!-- 3. Por que fomento -->
+  <section class="secao secao--fundo" aria-labelledby="fomento-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="fomento-titulo" sobretitulo="Por que fomento" titulo={c.porQueFomento.titulo} />
+      <CardGrid cartoes={c.porQueFomento.cartoes.map((k, i) => ({ ...k, icone: iconesFomento[i] }))} />
+      {
+        c.porQueFomento.nota && (
+          <p class="nota-datada">
+            {c.porQueFomento.nota.texto}{' '}
+            <a href={c.porQueFomento.nota.fonteUrl} target="_blank" rel="noopener">
+              Fonte
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 4. Serviços -->
+  <section id="servicos" class="secao secao--branco" aria-labelledby="servicos-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="servicos-titulo" sobretitulo={c.servicos.sobretitulo} titulo={c.servicos.titulo} />
+      <CardGrid tom="fundo" colunas={4} cartoes={c.servicos.cartoes} />
+
+      <h3 class="subtitulo-bloco">{c.servicos.modalidadesTitulo}</h3>
+      <ul class="grade-rotas" role="list">
+        {
+          c.servicos.modalidades.map((m) => (
+            <li>
+              <RouteCard titulo={m.titulo} texto={m.texto} href={m.href} rotuloLink="Conhecer a rota" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="nota">{c.servicos.modalidadesNota}</p>
+      <div class="botoes">
+        <a class="botao botao--primario" href="#contato" data-evento="cta_diagnostico_click" data-origem="servicos"
+          >{c.servicos.botao}</a
+        >
+        <a class="link-seta" href="/servicos/">Ver todas as rotas de fomento <Icone nome="seta-direita" tamanho={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Por que a Argondizzo -->
+  <section class="secao secao--fundo" aria-labelledby="diferenciais-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="diferenciais-titulo" sobretitulo={c.diferenciais.sobretitulo} titulo={c.diferenciais.titulo} />
+      <NumberedFeature itens={c.diferenciais.itens} />
+    </div>
+  </section>
+
+  <!-- 6. Como trabalhamos -->
+  <section id="como-trabalhamos" class="secao secao--branco" aria-labelledby="metodo-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="metodo-titulo" sobretitulo={c.metodo.sobretitulo} titulo={c.metodo.titulo} />
+      <ProcessSteps passos={c.metodo.passos} />
+      <IllustrativeExample titulo={c.metodo.exemplo.titulo}>
+        <p>{c.metodo.exemplo.texto}</p>
+      </IllustrativeExample>
+      <p class="link-final">
+        <a class="link-seta" href="/como-trabalhamos/">{c.metodo.link} <Icone nome="seta-direita" tamanho={18} /></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 7. Para quem -->
+  <section class="secao secao--fundo" aria-labelledby="para-quem-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="para-quem-titulo" sobretitulo="Para quem" titulo={c.paraQuem.titulo} />
+      <SegmentChips segmentos={c.paraQuem.segmentos} />
+      <FitBlock
+        fazSentidoTitulo={c.paraQuem.fazSentidoTitulo}
+        fazSentido={c.paraQuem.fazSentido}
+        talvezNaoTitulo={c.paraQuem.talvezNaoTitulo}
+        talvezNao={c.paraQuem.talvezNao}
+        talvezNaoNota={c.paraQuem.talvezNaoNota}
+      />
+    </div>
+  </section>
+
+  <!-- 8. Sobre (resumo) -->
+  <section id="sobre" class="secao secao--branco" aria-labelledby="sobre-titulo">
+    <div class="conteiner">
+      <AuthorCard>
+        <CabecalhoSecao id="sobre-titulo" sobretitulo={c.sobre.sobretitulo} titulo={c.sobre.titulo} />
+        {c.sobre.paragrafos.map((p) => <p set:html={negrito(p)} />)}
+        <div class="links-sobre">
+          <a class="link-seta" href="/sobre/">{c.sobre.linkTrajetoria} <Icone nome="seta-direita" tamanho={18} /></a>
+          <a class="link-seta" href={CONTATO.linkedinPedro} target="_blank" rel="noopener">
+            <Icone nome="linkedin" tamanho={18} />
+            {c.sobre.linkLinkedin}
+          </a>
+        </div>
+      </AuthorCard>
+    </div>
+  </section>
+
+  <!-- 9. Perguntas frequentes -->
+  <section id="perguntas-frequentes" class="secao secao--fundo" aria-labelledby="faq-titulo">
+    <div class="conteiner">
+      <CabecalhoSecao id="faq-titulo" sobretitulo={c.faq.sobretitulo} titulo={c.faq.titulo} />
+      <FAQ itens={faqItens} />
+    </div>
+  </section>
+
+  <!-- 10. Contato -->
+  <Contato sobretitulo={c.contato.sobretitulo} titulo={c.contato.titulo} texto={c.contato.texto}>
+    <DiagnosticForm id="diag-inicio" origem="inicio" />
+  </Contato>
+</BaseLayout>
+
+<style>
+  .subtitulo-bloco {
+    margin-top: 4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .grade-rotas {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .grade-rotas {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .nota,
+  .nota-datada {
+    max-width: var(--leitura);
+    font-size: 1rem;
+  }
+
+  .nota-datada {
+    margin: 2rem 0 0;
+    font-size: var(--fs-pequeno);
+  }
+
+  .link-final {
+    margin: 2rem 0 0;
+  }
+
+  .links-sobre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    margin-top: 1.5rem;
+  }
+</style>

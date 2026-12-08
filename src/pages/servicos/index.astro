@@ -1,0 +1,72 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CabecalhoPagina from '../../components/CabecalhoPagina.astro';
+import CabecalhoSecao from '../../components/CabecalhoSecao.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import RouteCard from '../../components/RouteCard.astro';
+import CtaFinal from '../../components/CtaFinal.astro';
+import { breadcrumbList, servico } from '../../data/schema';
+
+const inicio = await getEntry('paginas', 'inicio');
+if (!inicio) throw new Error('Conteúdo da página inicial não encontrado');
+const s = inicio.data.servicos;
+const rotas = (await getCollection('servicos', (r) => r.data.fase === 1)).sort((a, b) => a.data.ordem - b.data.ordem);
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Serviços', href: '/servicos/' },
+];
+---
+
+<BaseLayout
+  titulo="Serviços e rotas de fomento à inovação | Argondizzo"
+  descricao="Diagnóstico, estruturação técnica e financeira, submissão e acompanhamento em crédito à inovação, Inovacred 4.0, subvenção econômica e cooperação tecnológica."
+  jsonLd={[
+    breadcrumbList(migalhas),
+    ...rotas.map((r) => servico({ nome: r.data.rotulo, tipo: r.data.tipoServico, descricao: r.data.descricao, url: `/servicos/${r.id}/` })),
+  ]}
+>
+  <CabecalhoPagina migalhas={migalhas} sobretitulo={s.sobretitulo} h1="Serviços e rotas de fomento" subtitulo={s.titulo} />
+
+  <section class="secao secao--branco" aria-labelledby="como-ajudamos">
+    <div class="conteiner">
+      <CabecalhoSecao id="como-ajudamos" titulo="O que a Argondizzo faz" />
+      <CardGrid tom="fundo" colunas={4} cartoes={s.cartoes} />
+    </div>
+  </section>
+
+  <section class="secao secao--fundo" aria-labelledby="rotas">
+    <div class="conteiner">
+      <CabecalhoSecao id="rotas" titulo="Rotas de fomento">
+        <p>{s.modalidadesNota}</p>
+      </CabecalhoSecao>
+      <ul class="grade-rotas" role="list">
+        {
+          rotas.map((r) => (
+            <li>
+              <RouteCard titulo={r.data.rotulo} texto={r.data.resumo} href={`/servicos/${r.id}/`} rotuloLink="Conhecer a rota" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaFinal origem="servicos_final" botao={s.botao} />
+</BaseLayout>
+
+<style>
+  .grade-rotas {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .grade-rotas {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

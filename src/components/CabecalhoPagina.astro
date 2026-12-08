@@ -1,0 +1,51 @@
+---
+// Topo das páginas internas: fundo grafite, migalhas, H1 e subtítulo.
+import Breadcrumb from './Breadcrumb.astro';
+import type { Migalha } from '../data/schema';
+
+interface Props {
+  migalhas: Migalha[];
+  sobretitulo?: string;
+  h1: string;
+  subtitulo?: string;
+}
+const { migalhas, sobretitulo, h1, subtitulo } = Astro.props;
+---
+
+<section class="topo secao--grafite">
+  <div class="conteiner">
+    <Breadcrumb itens={migalhas} />
+    {sobretitulo && <span class="sobretitulo">{sobretitulo}</span>}
+    <h1>{h1}</h1>
+    {subtitulo && <p class="topo__subtitulo">{subtitulo}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .topo {
+    padding-block: 32px 64px;
+    background-image:
+      linear-gradient(rgb(199 162 106 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(199 162 106 / 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-color: var(--grafite);
+  }
+
+  .topo h1 {
+    max-width: 22ch;
+    font-size: clamp(2rem, 1.6rem + 2vw, 3.25rem);
+  }
+
+  .topo__subtitulo {
+    max-width: 62ch;
+    margin-bottom: 2rem;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  @media (min-width: 1024px) {
+    .topo {
+      padding-block: 40px 96px;
+    }
+  }
+</style>
