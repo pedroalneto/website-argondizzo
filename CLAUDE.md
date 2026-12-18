@@ -38,7 +38,7 @@ Documentos de referência (ler antes de qualquer tarefa):
 
 ## Contatos (fonte única: src/data/site.ts)
 - WhatsApp: +55 51 99901-6018 → https://wa.me/5551999016018
-- E-mail: argondizzo.fomento@gmail.com (TODO(Pedro): trocar por contato@argondizzo.com.br quando o Google Workspace estiver ativo)
+- E-mail: contato@argondizzo.com.br
 - Domínio: argondizzo.com.br, já registrado no Registro.br em nome da empresa. DNS fica no Registro.br (DNSSEC ativo: não trocar servidores DNS).
 - LinkedIn: https://br.linkedin.com/in/pedroargondizzo
 - CNPJ: 63.099.448/0001-24

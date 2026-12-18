@@ -25,8 +25,7 @@ export const CONTATO = {
   whatsappNumero: '5551999016018',
   whatsappExibicao: '(51) 99901-6018',
   telefoneInternacional: '+55 51 99901-6018',
-  // TODO(Pedro): trocar por contato@argondizzo.com.br quando o Google Workspace estiver ativo.
-  email: 'argondizzo.fomento@gmail.com',
+  email: 'contato@argondizzo.com.br',
   linkedinPedro: 'https://br.linkedin.com/in/pedroargondizzo',
 } as const;
 

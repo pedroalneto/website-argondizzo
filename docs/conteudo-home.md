@@ -138,7 +138,7 @@ Conte o que sua empresa quer desenvolver ou melhorar. A partir dessa primeira de
 
 **Botão do formulário** — Enviar meu projeto
 
-**Contato direto** — [Fale pelo WhatsApp](https://wa.me/5551999016018) · [Envie um e-mail](mailto:argondizzo.fomento@gmail.com)
+**Contato direto** — [Fale pelo WhatsApp](https://wa.me/5551999016018) · [Envie um e-mail](mailto:contato@argondizzo.com.br)
 
 | Campo público | Obrigatoriedade | Texto de apoio ou opções |
 |---|---|---|
@@ -162,7 +162,7 @@ Conte o que sua empresa quer desenvolver ou melhorar. A partir dessa primeira de
 
 **Argondizzo Consultoria e Fomento Ltda.**  
 Porto Alegre, RS · CNPJ 63.099.448/0001-24  
-[WhatsApp (51) 99901-6018](https://wa.me/5551999016018) · [E-mail](mailto:argondizzo.fomento@gmail.com) · [LinkedIn de Pedro](https://br.linkedin.com/in/pedroargondizzo)
+[WhatsApp (51) 99901-6018](https://wa.me/5551999016018) · [E-mail](mailto:contato@argondizzo.com.br) · [LinkedIn de Pedro](https://br.linkedin.com/in/pedroargondizzo)
 
 ## 9. Referências recuperadas e orientação de implementação
 
